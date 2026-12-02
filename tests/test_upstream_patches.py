@@ -270,3 +270,22 @@ def test_pb1_cq_g_03_accepts_either_ai_sdk_package(upstream, tmp_path):
     (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"ai": "^7"}}))
     with pytest.raises(AssertionError):
         code.test_cq_g_03_ai_sdk_packages(tmp_path)
+
+
+def test_g5_verifier_starts_next_before_eve_sidecar(upstream):
+    import subprocess
+
+    sh = upstream / "tasks" / "g5-eve" / "tests" / "test.sh"
+    subprocess.run(["bash", "-n", str(sh)], check=True)
+    text = sh.read_text()
+    main = text[text.index("# Since eve 0.84"):]
+    assert main.index("npx --yes next start") < main.index("start_eve_sidecar")
+    assert "eve_health_via_next 30" in main
+
+
+def test_pb1_br06_waits_for_run_outcome_not_stop_button(upstream):
+    text = (upstream / "tasks" / "pb-1" / "tests" / "test_browser.py").read_text()
+    br06 = text[text.index("def test_br_06"):]
+    code = "\n".join(line for line in br06.split("page.reload()")[0].splitlines() if not line.strip().startswith("#"))
+    assert 'name="Stop generating"' not in code
+    assert ".aui-message-error-message" in br06 and "page.reload()" in br06

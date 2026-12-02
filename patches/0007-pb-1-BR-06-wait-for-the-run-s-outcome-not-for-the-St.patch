@@ -1,0 +1,43 @@
+From 064c8f738bfbfa404a11e5760f0780db21a86d48 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 06:02:01 -0800
+Subject: [PATCH] pb-1 BR-06: wait for the run's outcome, not for the Stop
+ button
+
+BR-06 checks that the user message survives a reload. It first waited for
+"Stop generating" to be visible. With no model key in the verifier, the chat
+request fails at once and the Stop button can disappear before Playwright sees
+it, so BR-06 failed on a reference app whose persistence works. Wait for an
+assistant message or an error (the same outcomes BR-05 accepts), then for Send
+to be back, before reloading.
+---
+ tasks/pb-1/tests/test_browser.py | 13 ++++++++-----
+ 1 file changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/tasks/pb-1/tests/test_browser.py b/tasks/pb-1/tests/test_browser.py
+index 7bf1bee..8c04576 100644
+--- a/tasks/pb-1/tests/test_browser.py
++++ b/tasks/pb-1/tests/test_browser.py
+@@ -70,11 +70,14 @@ def test_br_06_user_message_survives_reload(page: Page, base_url: str) -> None:
+     _goto_composer(page, base_url)
+     _send_user_text(page)
+     expect(page.get_by_text(CHAT_USER_TEXT).first).to_be_visible(timeout=10_000)
+-    # History is written when the run finishes (Stop → Send). Do not wait for
+-    # a localStorage key: SQLite / API adapters persist without one.
+-    expect(page.get_by_role("button", name="Stop generating")).to_be_visible(
+-        timeout=15_000
+-    )
++    # History is written when the run finishes. Do not wait for a
++    # localStorage key: SQLite / API adapters persist without one. The verifier
++    # has no model key, so a run often errors at once and "Stop generating" may
++    # never be visible; wait for the run's outcome (assistant message or error),
++    # then for Send to be back.
++    assistant = page.locator('[data-role="assistant"]')
++    error = page.locator(".aui-message-error-message")
++    expect(assistant.or_(error).first).to_be_visible(timeout=20_000)
+     expect(_send(page).first).to_be_visible(timeout=30_000)
+     page.reload()
+     expect(_composer(page).first).to_be_visible(timeout=15_000)
+-- 
+2.50.1 (Apple Git-155)
+
