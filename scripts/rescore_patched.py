@@ -80,12 +80,9 @@ def paired_case_diff(rows: list[dict], key: str, a: str, b: str, case: str, reps
     return {"case": case, "comparison": f"{b} - {a}", "reward": key, "diff": est, "ci": [draws[int(0.025 * reps)], draws[int(0.975 * reps) - 1]], "n": [len(xa), len(xb)]}
 
 
-def main(argv: list[str] | None = None) -> None:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("jobs")
-    p.add_argument("--out", type=Path)
-    args = p.parse_args(argv)
-    rows = [rescore(t) for t in load_trials(args.jobs)]
+def summarise(rows: list[dict]) -> dict:
+    """Everything in the output except the per-trial rows is derived here,
+    so check_results.py can recompute it from the committed rows."""
     cells = defaultdict(list)
     for r in rows:
         cells[(r["case"], r["surface"])].append(r)
@@ -105,13 +102,22 @@ def main(argv: list[str] | None = None) -> None:
                 d = paired_case_diff(rows, key, a, b, case)
                 if d:
                     diffs.append(d)
-    out = {
+    return {
         "note": "exploratory; replays patch 0005's scoring changes on existing trials",
         "max_abs_recompute_error": max(abs(r["reward"] - r["reward_recomputed"]) for r in rows),
         "cells": summary,
         "surface_diffs": diffs,
         "trials": rows,
     }
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("jobs")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args(argv)
+    out = summarise([rescore(t) for t in load_trials(args.jobs)])
+    summary, diffs = out["cells"], out["surface_diffs"]
     if args.out:
         args.out.write_text(json.dumps(out, indent=2) + "\n")
     for s in summary:

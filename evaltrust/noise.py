@@ -160,23 +160,37 @@ def mde_table(sigma_w: float, n_cells: int, ns=(1, 2, 3, 5, 10)) -> list[dict]:
     return rows
 
 
-def naive_false_alarm(trials: list[dict], drop: float = gate_mod.NAIVE_DROP, key: str = "reward") -> dict:
-    """A/A: compare two different repeats of the same cell; alarm if the second is lower by > drop."""
-    groups: dict[str, list[float]] = defaultdict(list)
-    for t in trials:
-        if t.get(key) is not None:
-            groups[cell_label(t)].append(float(t[key]))
-    alarms = total = 0
-    for xs in groups.values():
+def naive_false_alarm_groups(groups: dict[str, list[float]], drop: float = gate_mod.NAIVE_DROP,
+                             *, reps: int = 5000, seed: int = 3) -> dict:
+    """A/A for a hypothetical single-run rule: compare two different repeats of the
+    same cell and alarm if the second is lower by more than `drop`.
+
+    The ordered pairs within a cell share trials, so the interval is a cluster
+    bootstrap over cells (cells resampled with replacement), not a binomial one.
+    """
+    def counts(xs: list[float]) -> tuple[int, int]:
+        a = t = 0
         for i, j in itertools.permutations(range(len(xs)), 2):
-            total += 1
-            alarms += int(xs[j] - xs[i] < -drop)
-    ci = wilson(alarms, total)
+            t += 1
+            a += int(xs[j] - xs[i] < -drop)
+        return a, t
+
+    per = {c: counts(xs) for c, xs in groups.items() if len(xs) >= 2}
+    alarms = sum(a for a, _ in per.values())
+    total = sum(t for _, t in per.values())
+    rng = random.Random(seed)
+    keys = sorted(per)
+    draws = []
+    for _ in range(reps):
+        pick = [per[rng.choice(keys)] for _ in keys]
+        tt = sum(t for _, t in pick)
+        draws.append(sum(a for a, _ in pick) / tt if tt else 0.0)
+    draws.sort()
     # whole-grid view: two single runs of every cell, alarm if any cell drops
     rng = random.Random(7)
     grid_alarms = 0
     sims = 5000
-    usable = [xs for xs in groups.values() if len(xs) >= 2]
+    usable = [groups[c] for c in keys]
     for _ in range(sims):
         hit = False
         for xs in usable:
@@ -186,11 +200,33 @@ def naive_false_alarm(trials: list[dict], drop: float = gate_mod.NAIVE_DROP, key
                 break
         grid_alarms += int(hit)
     return {
-        "cell_pair_alarm_rate": ci.estimate,
-        "ci": [ci.low, ci.high],
+        "cell_pair_alarm_rate": alarms / total if total else float("nan"),
+        "alarms": alarms,
         "ordered_pairs": total,
+        "ci": [draws[int(0.025 * reps)], draws[int(0.975 * reps) - 1]],
+        "ci_method": "cluster bootstrap over cells",
         "whole_grid_any_cell_alarm_rate": grid_alarms / sims,
         "grid_cells": len(usable),
+    }
+
+
+def naive_false_alarm(trials: list[dict], drop: float = gate_mod.NAIVE_DROP, key: str = "reward") -> dict:
+    groups: dict[str, list[float]] = defaultdict(list)
+    for t in trials:
+        if t.get(key) is not None:
+            groups[cell_label(t)].append(float(t[key]))
+    return naive_false_alarm_groups(groups, drop)
+
+
+def noise_summary(groups: dict[str, list[float]]) -> dict:
+    """sigma_w, MDE table and the naive rule's A/A rate for one set of cell rewards."""
+    sigma_w = pooled_within_sd(list(groups.values()))
+    return {
+        "trials": sum(len(v) for v in groups.values()),
+        "cells": len(groups),
+        "sigma_w": sigma_w,
+        "mde": mde_table(sigma_w, len(groups)),
+        "naive_false_alarm": naive_false_alarm_groups(groups),
     }
 
 
@@ -211,28 +247,41 @@ def _split(trials_by_cell: dict[str, list[dict]], rng: random.Random, n_side: in
     return base, cand
 
 
-def gate_aa(trials: list[dict], *, splits: int = 1000, n_side: int | None = None, seed: int = 11) -> dict:
+def gate_aa(trials: list[dict], *, splits: int = 1000, n_side: int | None = None, seed: int = 11,
+            flags: bool = False) -> dict:
+    """A/A: split each cell's trials at random into baseline and candidate.
+
+    The interval is Monte Carlo error over the random splits of this one data
+    set; it does not cover batch effects such as runs on different days.
+    """
     by_cell: dict[str, list[dict]] = defaultdict(list)
     for t in trials:
         if t.get("reward") is not None:
             by_cell[cell_label(t)].append(t)
     rng = random.Random(seed)
-    fires = naive = 0
+    fires = naive = cell_flag = check_flag = 0
     for i in range(splits):
         base, cand = _split(by_cell, rng, n_side)
-        res = gate_mod.gate(base, cand, draws=2000, seed=i, per_check=False)
+        res = gate_mod.gate(base, cand, draws=2000, seed=i, per_check=flags)
         fires += int(res["fires"])
         naive += int(res["naive_single_run_alarm"])
+        cell_flag += int(any(r.get("flag") for r in res["per_cell"]))
+        check_flag += int(any(r.get("flag") for r in res["per_check"]))
     f = wilson(fires, splits)
     nv = wilson(naive, splits)
-    return {
+    out = {
         "splits": splits,
         "n_per_side": n_side or "half",
         "gate_false_alarm": f.estimate,
         "gate_ci": [f.low, f.high],
         "naive_false_alarm": nv.estimate,
         "naive_ci": [nv.low, nv.high],
+        "ci_note": "Monte Carlo error over random splits only",
+        "any_cell_flag_rate": cell_flag / splits,
     }
+    if flags:
+        out["any_check_flag_rate"] = check_flag / splits
+    return out
 
 
 def inject(trial: dict, check: str, q: float, rng: random.Random) -> dict:
@@ -251,14 +300,16 @@ def gate_power(trials: list[dict], check: str, q: float, n_side: int, *, sims: i
             # use recomputed reward so injected and clean trials are scored the same way
             by_cell[cell_label(t)].append({**t, "reward": reward_from_checks(t.get("checks") or {})})
     rng = random.Random(seed)
-    fires = naive = 0
+    fires = naive = flagged = 0
     for i in range(sims):
         base, cand = _split(by_cell, rng, n_side)
         cand = [inject(t, check, q, rng) for t in cand]
-        res = gate_mod.gate(base, cand, draws=2000, seed=i, per_check=False)
+        res = gate_mod.gate(base, cand, draws=2000, seed=i, per_check=True)
         fires += int(res["fires"])
         naive += int(res["naive_single_run_alarm"])
-    return {"check": check, "q": q, "n_per_side": n_side, "power": fires / sims, "naive_alarm_rate": naive / sims, "sims": sims}
+        flagged += int(any(r["check"] == check and r["flag"] for r in res["per_check"]))
+    return {"check": check, "q": q, "n_per_side": n_side, "power": fires / sims,
+            "per_check_flag_power": flagged / sims, "naive_alarm_rate": naive / sims, "sims": sims}
 
 
 def surface_effect(trials: list[dict], a: str = "none", b: str = "skills", *, reps: int = 5000, seed: int = 5) -> dict:
@@ -318,6 +369,7 @@ def analyse(trials: list[dict], *, aa_splits: int = 1000, power_sims: int = 300,
     if aa_splits:
         out["gate_aa_half"] = gate_aa(trials, splits=aa_splits)
         out["gate_aa_n1"] = gate_aa(trials, splits=aa_splits, n_side=1)
+        out["gate_aa_flags_n2"] = gate_aa(trials, splits=max(aa_splits // 5, 1), n_side=2, seed=13, flags=True)
     if power_sims:
         rows = []
         for check in power_checks:

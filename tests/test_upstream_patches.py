@@ -278,7 +278,7 @@ def test_g5_verifier_starts_next_before_eve_sidecar(upstream):
     sh = upstream / "tasks" / "g5-eve" / "tests" / "test.sh"
     subprocess.run(["bash", "-n", str(sh)], check=True)
     text = sh.read_text()
-    main = text[text.index("# Since eve 0.84"):]
+    main = text[text.index("# `next start` with withEve() starts the built eve server"):]
     assert main.index("npx --yes next start") < main.index("start_eve_sidecar")
     assert "eve_health_via_next 30" in main
 

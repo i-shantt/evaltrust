@@ -1,0 +1,4197 @@
+{
+  "trials": [
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__5UFBMvY",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__PfBoRWk",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__UH5MNY5",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "skipped (app did not start)",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": []
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__e4tRwQv",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__ke2cdVW",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__6ikj5bE",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask anything..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__PXU7ZYw",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__XqdLxNm",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__cG8HCFr",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__mYJUjpN",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__5JEevNj",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__Cqi9JUg",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__UaNpxp9",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__am9G7Sp",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__grUHpSW",
+      "case": "pb-1",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__PzU5Jee",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__a7SBDeB",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__mpYgQKM",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__psHfPUZ",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__uAfjAw4",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__6JuzW5e",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Ask the assistant..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__DCFbL5M",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the agent\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__Froj3Ve",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": [
+            "Send message"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [],
+          "snapshot_send_buttons": [
+            "Send message"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__ZHhhXKZ",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__aRGsP3u",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the chef\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__CgxkKHg",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Message the assistant\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__H58Y77y",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__HvpyhHM",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__UzncXmE",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__ech2QhR",
+      "case": "g6-mastra",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__BY3gSA2",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Send a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__GhbCcRj",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__QWJRQRy",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__ecVXz8U",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__i3ejagG",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__7dmongn",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__N3ardD5",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__Ps3M49k",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__YqpiaHf",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message\u2026"
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__gmPFzkj",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__26gp8xi",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Write a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__7YjE7QE",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-02": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "composer",
+          "snapshot_textboxes": [
+            "Type a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__LasvCRv",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__cDSyda4",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__xaZ4iGv",
+      "case": "g8-vite",
+      "original": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "published": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        },
+        "BR-04": {
+          "passed": false,
+          "waiting_for": "send button",
+          "snapshot_textboxes": [
+            "Send a message..."
+          ],
+          "snapshot_send_buttons": [
+            "Send"
+          ]
+        }
+      },
+      "patched": {
+        "BR-01": {
+          "passed": true
+        },
+        "BR-02": {
+          "passed": true
+        },
+        "BR-03": {
+          "passed": true
+        },
+        "BR-04": {
+          "passed": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "original_br01_fail": 32,
+    "original_br01_fail_textbox_in_snapshot": 30,
+    "original_br01_pass": 13,
+    "original_br03_waiting_for": {
+      "composer": 32,
+      "send button": 13
+    },
+    "original_br03_send_button_names": {
+      "Send": 12,
+      "Send message": 1
+    },
+    "patched_flips_by_cause": {
+      "BR-01 fail->pass, rerun waiting for composer": 31,
+      "BR-02 fail->pass, rerun waiting for composer": 31,
+      "BR-03 fail->pass, rerun waiting for composer": 31,
+      "BR-03 fail->pass, rerun waiting for send button": 12,
+      "BR-04 fail->pass, rerun waiting for composer": 31,
+      "BR-04 fail->pass, rerun waiting for send button": 12
+    }
+  }
+}

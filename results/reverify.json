@@ -49,6 +49,96 @@
     "reward_patched": 0.07189479537421854,
     "reward_patched_reproduced_only": 0.027587642794522183
   },
+  "noise_on_reproduced_trials": {
+    "reward_original": {
+      "trials": 43,
+      "cells": 9,
+      "sigma_w": 0.05924040006617106,
+      "mde": [
+        {
+          "n_per_arm": 1,
+          "mde_one_cell": 0.23471282351724215,
+          "mde_mean_over_9_cells": 0.07823760783908072
+        },
+        {
+          "n_per_arm": 2,
+          "mde_one_cell": 0.16596702914048328,
+          "mde_mean_over_9_cells": 0.05532234304682776
+        },
+        {
+          "n_per_arm": 3,
+          "mde_one_cell": 0.13551151183993687,
+          "mde_mean_over_9_cells": 0.045170503946645624
+        },
+        {
+          "n_per_arm": 5,
+          "mde_one_cell": 0.10496676571509295,
+          "mde_mean_over_9_cells": 0.03498892190503098
+        },
+        {
+          "n_per_arm": 10,
+          "mde_one_cell": 0.07422271183636182,
+          "mde_mean_over_9_cells": 0.024740903945453942
+        }
+      ],
+      "naive_false_alarm": {
+        "cell_pair_alarm_rate": 0.25,
+        "alarms": 41,
+        "ordered_pairs": 164,
+        "ci": [
+          0.1402439024390244,
+          0.35365853658536583
+        ],
+        "ci_method": "cluster bootstrap over cells",
+        "whole_grid_any_cell_alarm_rate": 0.9452,
+        "grid_cells": 9
+      }
+    },
+    "reward_patched": {
+      "trials": 43,
+      "cells": 9,
+      "sigma_w": 0.027587642794522183,
+      "mde": [
+        {
+          "n_per_arm": 1,
+          "mde_one_cell": 0.10930333906007868,
+          "mde_mean_over_9_cells": 0.03643444635335956
+        },
+        {
+          "n_per_arm": 2,
+          "mde_one_cell": 0.07728913225571406,
+          "mde_mean_over_9_cells": 0.02576304408523802
+        },
+        {
+          "n_per_arm": 3,
+          "mde_one_cell": 0.06310631222966136,
+          "mde_mean_over_9_cells": 0.021035437409887118
+        },
+        {
+          "n_per_arm": 5,
+          "mde_one_cell": 0.048881939261208776,
+          "mde_mean_over_9_cells": 0.016293979753736258
+        },
+        {
+          "n_per_arm": 10,
+          "mde_one_cell": 0.034564750729149656,
+          "mde_mean_over_9_cells": 0.011521583576383219
+        }
+      ],
+      "naive_false_alarm": {
+        "cell_pair_alarm_rate": 0.1524390243902439,
+        "alarms": 25,
+        "ordered_pairs": 164,
+        "ci": [
+          0.0872093023255814,
+          0.22093023255813954
+        ],
+        "ci_method": "cluster bootstrap over cells",
+        "whole_grid_any_cell_alarm_rate": 0.8158,
+        "grid_cells": 9
+      }
+    }
+  },
   "check_flips": {
     "BR-01": {
       "fail->pass": 31

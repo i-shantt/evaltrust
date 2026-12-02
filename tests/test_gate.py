@@ -20,17 +20,69 @@ def test_fires_on_large_consistent_drop():
     res = gate.gate(_trials(base), _trials(cand), per_check=False)
     assert res["fires"]
     assert res["mean_diff"] < -0.25
-    # n=5 per side: smallest within-cell p is 1/252, which survives Holm over 6 cells
     assert all(r.get("flag") for r in res["per_cell"])
 
 
-def test_per_cell_flags_need_enough_trials():
-    base = {f"c{i}": [0.80, 0.82, 0.78, 0.81] for i in range(6)}
-    cand = {f"c{i}": [0.50, 0.52, 0.48, 0.51] for i in range(6)}
+def test_per_cell_flag_fires_at_two_trials_per_side():
+    # The documented minimum: df >= 4 for the pooled SD, i.e. 2 vs 2 in 2 cells.
+    # One cell drops by 0.3 with every trial below every baseline trial.
+    base = {"c0": [0.60, 0.66], "c1": [0.60, 0.66]}
+    cand = {"c0": [0.30, 0.36], "c1": [0.61, 0.65]}
     res = gate.gate(_trials(base), _trials(cand), per_check=False)
-    assert res["fires"]
-    # n=4 per side: min within-cell p = 1/70; Holm over 6 cells -> 0.086, no per-cell flag
-    assert not any(r.get("flag") for r in res["per_cell"])
+    assert res["per_cell_df"] == 4
+    assert {r["cell"]: r.get("flag") for r in res["per_cell"]} == {"c0": True, "c1": False}
+    # the same with 9 cells
+    base = {f"c{i}": [0.60, 0.66] for i in range(9)}
+    cand = {f"c{i}": [0.61, 0.65] for i in range(9)}
+    cand["c0"] = [0.30, 0.36]
+    res = gate.gate(_trials(base), _trials(cand), per_check=False)
+    assert [r["cell"] for r in res["per_cell"] if r.get("flag")] == ["c0"]
+
+
+def test_per_cell_flags_unavailable_without_replicates():
+    base = {f"c{i}": [0.8] for i in range(9)}
+    cand = {f"c{i}": [0.2] for i in range(9)}
+    res = gate.gate(_trials(base), _trials(cand), per_check=False)
+    assert res["fires"]  # the gate itself works at n = 1
+    assert res["per_cell_df"] == 0
+    assert not any("p" in r for r in res["per_cell"])
+
+
+def test_per_cell_permutation_floor_is_why_the_t_test_is_used():
+    # 3 vs 3 with perfect separation: the exact permutation p is 1/20 = alpha, so a
+    # permutation-based per-cell flag (p_holm < alpha) could never fire at this n.
+    _, p, _ = gate.stratified_permutation({"c": [0.8, 0.81, 0.82]}, {"c": [0.2, 0.21, 0.22]})
+    assert abs(p - 1 / 20) < 1e-12
+    base = {f"c{i}": [0.80, 0.82, 0.78] for i in range(9)}
+    cand = {f"c{i}": [0.80, 0.82, 0.78] for i in range(9)}
+    cand["c0"] = [0.50, 0.52, 0.48]
+    res = gate.gate(_trials(base), _trials(cand), per_check=False)
+    assert [r["cell"] for r in res["per_cell"] if r.get("flag")] == ["c0"]
+
+
+def test_per_check_flag_fires_at_one_trial_per_cell():
+    # n = 1 per side over 9 cells: one check breaks everywhere (min p = 1/512).
+    # Plain Holm over 30 checks would give 30/512 = 0.059 and never flag; checks
+    # that cannot reach significance are left out of the family (Tarone).
+    base, cand = [], []
+    for i in range(9):
+        checks = {f"X-{j:02d}": True for j in range(29)}
+        base.append({"cell": f"c{i}", "reward": 0.8, "checks": {**checks, "BR-01": True}})
+        cand.append({"cell": f"c{i}", "reward": 0.7, "checks": {**checks, "BR-01": False}})
+    cand[0]["checks"]["X-03"] = False  # noise in one cell: min p 1/2, not testable
+    res = gate.gate(base, cand, draws=2000)
+    rows = {r["check"]: r for r in res["per_check"]}
+    assert rows["BR-01"]["flag"] and abs(rows["BR-01"]["p"] - 1 / 512) < 1e-12
+    assert not rows["X-03"]["testable"] and not rows["X-03"]["flag"]
+
+
+def test_per_check_needs_five_broken_cells_at_n1():
+    def run(k):
+        base = [{"cell": f"c{i}", "reward": 0.8, "checks": {"BR-01": True}} for i in range(9)]
+        cand = [{"cell": f"c{i}", "reward": 0.8, "checks": {"BR-01": i >= k}} for i in range(9)]
+        return gate.gate(base, cand, draws=2000)["per_check"][0]["flag"]
+    assert not run(4)  # min p 1/16 > 0.05
+    assert run(5)      # 1/32 < 0.05
 
 
 def test_requires_practical_size():

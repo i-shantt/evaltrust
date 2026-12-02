@@ -1,25 +1,36 @@
 # evaltrust: "is the failure real?" for coding-agent-evals
 
 A trust layer for the public harness
-[`assistant-ui/coding-agent-evals`](https://github.com/assistant-ui/coding-agent-evals),
-pinned at commit `b9313404` (`upstream.lock`). For each failed check it asks
-three questions. Would the check catch a real bug? Would it fail a correct
+[`assistant-ui/coding-agent-evals`](https://github.com/assistant-ui/coding-agent-evals)
+(the "xulux evals" package), pinned at commit `b9313404` (`upstream.lock`).
+For each failed check it asks three questions. Would the check catch a real bug? Would it fail a correct
 app? Would it give the same answer if you ran the same agent again?
 
 This repo adds to that harness; it is not a critique of it. The harness is
 already careful: gold profiles, planned N/A skips, a judge with an
 `insufficient_evidence` verdict. What follows measures how far its scores can
-be trusted and patches the gaps I found. The upstream repo has no license, so
-nothing from it is copied here. Changes to it ship as patches against the
-pinned commit (`patches/`), and `scripts/setup_upstream.sh` clones it and
-applies them. Mutants and repairs are stored as edit specs plus the changed
-lines only.
+be trusted and patches the gaps I found.
+
+**TL;DR.**
+1. Browser checks recognised only the default composer labels. With that fixed (patch 0009, with 0005–0008), the same 45 agent apps score +0.198 higher and within-cell noise halves (exploratory, 43 reproduced trials).
+2. The `setup` skill points agents at `assistant-ui create`, which the CLI has refused to run for coding agents since 0.0.133 (2026-11-12). 17 of 45 trials ran into it.
+3. A regression gate (patch 0004) fires on 5% of same-configuration splits, where a naive "dropped by 0.05" rule fires on 84%.
+
+**What is reproduced from upstream.** The upstream repo has no license.
+Changes to it ship as patches against the pinned commit (`patches/`), and
+`scripts/setup_upstream.sh` clones it and applies them. So only patch context
+and changed lines are reproduced. The mutants and repairs quote the short
+strings of upstream code they replace (`find` in `mutants/` and `repairs/`),
+and mutant and repair diffs keep only changed lines. The MIT license covers my own work in this repo. The
+upstream excerpts in patches and mutants remain their authors', and I will
+remove them on request.
 
 The plan, predictions and decision rules were pre-registered in
 `HYPOTHESES.md` before any paid call. One dated addendum was written after
 the gold controls and before any judge label. Anything decided after seeing
-data is marked *exploratory*: patches 0008 and 0009 and the re-verification
-of agent apps are all in that category.
+data is marked *exploratory*: patches 0008 and 0009, the re-verification
+of agent apps, and the redesign of the gate's per-cell and per-check flags
+after an outside review are all in that category.
 
 ## Results at a glance
 
@@ -39,18 +50,25 @@ All intervals are 95%. The date is 2026-12-02 throughout.
   The largest: browser checks only find a composer and send button that
   use the default labels. In 30 of my 45 agent trials the page showed a
   composer under another label, for example a `ComposerPrimitive.Input`
-  with its own placeholder. The locator missed it, and the browser checks
-  gated on it failed. Re-scoring the same 45 apps with all patches raises
-  the reward by +0.198 [+0.182, +0.214] and halves within-cell noise (SD
-  0.059 to 0.028; part B).
-- **Reference solutions drift.** On 2026-12-02 only 3 of 11 gold apps scored
-  1.0 as published, because the cases scaffold from `@latest` templates.
+  with its own placeholder. In 12 more, the composer matched but the send
+  button was named "Send", not "Send message". The locators missed these, and
+  the browser checks gated on them failed. Re-scoring the same apps with all
+  patches (exploratory, 43 reproduced trials) raises the reward by +0.198
+  [+0.182, +0.214] and halves within-cell noise (SD 0.059 to 0.028; part B).
+- **Reference solutions drift, as the upstream README anticipates.** It notes
+  that gold overlays call `npx assistant-ui@latest create`, so a gold score
+  below 1.0 after the template moves "is a gold refresh, not a script bug".
+  The committed report's gold runs scored 1.0 on 10 of 11 cases on
+  2026-08-27..31 (g1: 0.5). On 2026-12-02, 3 of 11 scored 1.0 as published.
   Scores from different dates are not comparable without re-running the
   golds.
-- **Run-to-run noise is σ ≈ 0.06 per trial** (Claude Code + Haiku 5.5, 45
-  trials). A "dropped by more than 0.05" alarm fires on 25% of cell pairs
-  that are the same configuration run twice. The included gate fires on 5.2%
-  of same-configuration splits, against 84% for the naive rule.
+- **Run-to-run noise is σ ≈ 0.06 per trial with the verifier as run**
+  (Claude Code + Haiku 5.5, 45 trials). After patch 0009 it is ≈ 0.03
+  (exploratory, 43 reproduced trials). Upstream has no regression alarm. A
+  hypothetical "alarm if a cell dropped by more than 0.05" rule fires on 25%
+  [15%, 34%] of cell pairs that are the same configuration run twice, and on
+  15% [9%, 22%] after 0009. The included gate fires on 5.2% of random
+  same-configuration splits, against 84% for that rule.
 - **The grid's main claim holds up with intervals.** For Codex, skills beat
   no docs by +0.255 [+0.157, +0.354] (10 of 11 cases better, none worse).
   For Claude Code + Haiku 5.5, skills beat no docs by +0.087 [+0.043, +0.128].
@@ -59,18 +77,26 @@ All intervals are 95%. The date is 2026-12-02 throughout.
   over four calls. The labels came from Claude subagents, not people, and only
   WF-E-02 had both classes in this sample (see limitations). No comparison
   with the default OpenAI judge was run.
-- **A product interaction worth knowing about.** The `setup` skill tells
-  agents to run `npx assistant-ui@latest create <name>` for a new app. Today's
-  CLI refuses that when it detects a coding agent and points to the browser
-  `setup` flow. 17 of 45 trials hit this, all on the mcp or skills surface,
-  and all 13 WF-E-01 judge items failed because of it. On g1, CQ-G-03 also
+- **A product interaction worth knowing about.** The `setup` skill in
+  `assistant-ui/skills` recommends `npx assistant-ui@latest create` for a new
+  app. The skills repo does not mention `assistant-ui setup` (checked at
+  `main`, 53b2631, 2026-11-26). Since CLI 0.0.133 (2026-11-12, after the
+  committed grid), `create`, `init` and `add` refuse to run when the CLI
+  detects a coding agent, and point to the browser `setup` flow. The message
+  offers `--force`, or `ASSISTANT_UI_ALLOW_AGENT=1`, for a person whose
+  terminal inherited an agent's environment. 17 of my 45 trials ran into it
+  (13 skills, 4 mcp, none on the no-docs surface; `results/noise/cli_guard.json`).
+  All 13 WF-E-01 judge items failed, and all 13 hit the gate. In 7 of them,
+  the agent's first `create` had already failed on a flag the CLI does not
+  have (`-y`, `--skills=no`, `--skills=false`). On g1, CQ-G-03 also
   penalised the agents that followed current docs: 10 of 10 mcp/skills trials
   used `@assistant-ui/ai-sdk` and failed it, while 5 of 5 no-docs trials used
   `react-ai-sdk` and passed (patch 0005).
 
 Spend: $2.50 of API usage for everything above ($0.06 pilot, $1.18 for 45
 trials, $1.27 for 444 judge repeat calls). Mutation testing and
-re-verification use no model calls.
+re-verification use no model calls. The reference labels came from Claude
+subagents in my own session, which is not billed to the API key.
 
 ## A. Would a check catch a real bug? (mutation testing, no model calls)
 
@@ -94,18 +120,22 @@ with the verifier as published, **3 of 11 reference solutions scored 1.0**:
 | g2, g3, g6 | 1.000 | — |
 | g1 (pb-1) | 0.375 | the current example installs `@assistant-ui/ai-sdk`, the overlay imports `@assistant-ui/react-ai-sdk`; `Thread` moved to `elements/thread.aui.tsx` |
 | g4 | 0.412 | type error (TS2322) against the `@ai-sdk/mcp` the template installs |
-| g5 | 0.517 | verifier: eve ≥ 0.84 starts its own runtime on port 4274 and collides with the verifier's sidecar (patch 0006) |
+| g5 | 0.517 | verifier: since eve 0.83.0, Next's built-in eve server fails when port 4274 is taken, and the verifier's own sidecar holds it (patch 0006) |
 | g7 | 0.448 | the current langgraph example ships a `route.test.ts` that no longer type-checks once the overlay replaces the route |
 | g8 | 0.655 | `createServerFn(...).inputValidator` is not a function in the TanStack Start the template installs; no page renders |
 | g9 | 0.448 | the CLI with `--skip-install` now defers adding components; Metro cannot bundle |
 | g10 | 0.394 | `assistant-ui add model-selector` stops at an overwrite prompt with no TTY; the file is never written |
 | g11 | did not build | a cosmetic patch script's anchor is gone from the Claude preset; `set -e` stops `solve.sh` |
 
-The committed grid ran on 2026-08-20 and 2026-09-03. I have not checked when
-each break started. For example, eve 0.84.1 was published on 2026-10-27,
-after the grid. So these numbers say nothing about the grid's validity at the
-time. They do mean that a score from today and a score from September are not
-comparable without re-running the gold apps. A gold-control step in CI would
+The upstream README already warns about this: gold overlays call
+`npx assistant-ui@latest create`, and a score below 1.0 after the template
+moves "is a gold refresh, not a script bug". The committed report's gold runs
+(2026-08-27..31) scored 1.0 on 10 of 11 cases, with g1 at 0.5. Today 3 of 11
+do, as that warning anticipates. For example, the eve change behind g5 shipped
+in eve 0.83.0 on 2026-10-23, after the grid. So these numbers say nothing
+about the grid's validity at the time. They do mean that a score from today
+and a score from September are not comparable without re-running the gold
+apps. A gold-control step in CI would
 catch this (`evaltrust.mutate --controls 1`, roughly 5–15 minutes per
 case, no model calls).
 
@@ -122,10 +152,10 @@ wrongly. Each patch's effect was re-checked in Docker.
 | patch | issue | evidence |
 |---|---|---|
 | 0005 | pb-1 `CQ-P-06` skips with "no AssistantCloud in source", but that reason is not in `_PLANNED_NA_PREFIXES`, so the skip scores as a **fail**. pb-1 `CQ-G-03` still requires `@assistant-ui/react-ai-sdk`, while the six other cases with that check also accept `@assistant-ui/ai-sdk` (which `react-ai-sdk` 1.4.25 itself now depends on). | All 15 of my g1 trials and 4 of the 8 committed grid g1 runs carry the CQ-P-06 skip scored as a fail (about −0.026 reward each). CQ-G-03 failed in 6 of 8 grid g1 runs, and in 10 of my 15 (below). |
-| 0006 | g5: since eve 0.84, `next start` with `withEve()` serves eve on 4274 (documented in eve's `nextjs.mdx` as `EVE_NEXT_PRODUCTION_PORT`). `test.sh` started its own sidecar there first, so `next start` hit `EADDRINUSE` and AR-03 failed for any app on the template's `next.config`. | The g5 gold went from 0.517 to 1.0 ×3, with Next serving eve itself (no sidecar log). |
+| 0006 | g5: `next start` with `withEve()` serves eve on 4274 (documented in eve's `nextjs.mdx` as `EVE_NEXT_PRODUCTION_PORT`). Since eve 0.83.0 (2026-10-23), a taken port makes that startup fail (`readBuiltServerStartFailure` in `shared/framework-eve-server.js`; absent in 0.82.0, identical in 0.83.3 and 0.84.0). `test.sh` started its own sidecar there first, so `next start` failed and AR-03 failed for any app on the template's `next.config`. | The g5 gold went from 0.517 to 1.0 ×3, with Next serving eve itself (no sidecar log). |
 | 0007 | pb-1 BR-06 (history survives reload) first waits for "Stop generating" to be visible. With no model key the run errors at once, the button can vanish before Playwright sees it, and BR-06 fails on an app whose persistence works. | Repaired g1 gold: BR-06 failed on all 3 controls before the patch and passed on all 3 after. The `persistence-not-loaded` mutant could not be told apart from gold before; after, it is killed by BR-06. |
 | 0008 | Next.js renders an empty, visually hidden `role="alert"` (its route announcer, `#__next-route-announcer__`) on every page, and Playwright counts its 1×1 box as visible. So `get_by_role("alert")` in g5 BR-05, g6 BR-05 and g3 BR-07 matches on **any** Next page, and "reply, missing-config, or alert" passes as soon as the user's message renders. | A diagnostic probe (`results/probes/next-route-announcer/`) shows that for g5 `channel-requires-auth`, g5 `no-eve-channel` and g6 `bypass-mastra`, the route announcer was the only matching element; the screenshot shows no reply and no error. With 0008, all 9 gold controls of g3/g5/g6 still score 1.0, and those three mutants are killed by BR-05. |
-| 0009 | Every case's composer locator accepts only the default labels: aria `Message input`, or placeholder `Send a message...` with three ASCII dots. The send button must be named `Send message`. Agents that build the composer from `ComposerPrimitive.Input` with their own placeholder (`Type a message…`, `Ask anything...`, or `Send a message…` with a Unicode ellipsis) fail BR-01, and with it every browser check gated on BR-01. The instructions do not ask for particular labels, and BR-01's title is "Composer (message input) is visible". g9 already falls back to any textbox. | Found in part B: 30 of 45 agent apps. Re-running the verifier on the workspaces those agents left behind is covered below ("Re-verifying the agents' apps"). Under 0009, all 20 gold controls of the 10 affected cases still score 1.0, and every mutant gets the same verdict, killed by the same checks, as under 0008. |
+| 0009 | The composer locators accept only the default labels: aria `Message input`, or placeholder `Send a message...` with three ASCII dots. There are two exceptions: g10 also accepts its gold's `Ask anything` placeholder, and g9 falls back to any textbox. The send button must be named `Send message`. Agents that build the composer from `ComposerPrimitive.Input` with their own placeholder (`Type a message…`, `Ask anything...` outside g10, or `Send a message…` with a Unicode ellipsis) fail BR-01, and with it every browser check gated on BR-01. One could read the strict labels as deliberate, rewarding apps that keep the stock Thread. Against that reading: the instructions do not ask for particular labels, BR-01's title is "Composer (message input) is visible", g9 and g10 already widen the locator, and every gold app still scores 1.0 under 0009. | Found in part B: in 30 of 45 agent apps the composer had another label, and in 12 more the send button was named "Send" (`results/reverify/br_evidence.json`). Re-running the verifier on the workspaces those agents left behind is covered below ("Re-verifying the agents' apps"). Under 0009, all 20 gold controls of the 10 affected cases still score 1.0, and every mutant gets the same verdict, killed by the same checks, as under 0008. |
 
 On g1, the CQ-G-03 half of patch 0005 is not cosmetic. In part B all 5
 no-docs trials used `@assistant-ui/react-ai-sdk` and passed CQ-G-03. All 10
@@ -170,8 +200,11 @@ were expected to fail, which did, and collateral failures.
   every mutant aimed at them. BR-05, the "reply" check, caught 19 of 26
   as run.
 - **Gold stability.** All 33 gold control runs (11 cases × 3) gave identical
-  check outcomes within each case. Pre-registered prediction A3, that they
-  would not, did not hold.
+  check outcomes within each case, as did 29 more under 0008 and 0009 (62 in
+  all). Pre-registered prediction A3, that they would not, did not hold. The
+  verifier was deterministic on the gold apps. It is not perfectly
+  deterministic on every app: one agent app (`g6-mastra__Froj3Ve`) passed
+  BR-03..05 on re-verification after failing them in its original run.
 
 ## B. Would it give the same answer twice? (45 paid trials)
 
@@ -181,7 +214,9 @@ surfaces none / mcp / skills × 5 trials. The judge ran with
 `JUDGE_PROVIDER=anthropic` (patch 0002). This is **not** the grid's
 configuration: the grid ran Claude Code on Sonnet 5, plus Codex and Cursor.
 The numbers below describe this configuration only. The verifier was the
-published one plus patches 0001–0004, none of which changes scoring.
+published one plus patches 0001–0004. No scoring rules change in these:
+0002 swaps the judge's model provider, and 0003 adds a memory override to the
+runner.
 Patches 0005–0009 came later; their effect on these same trials is in
 "Re-verifying the agents' apps" below. Total cost was $1.18
 for 45 trials (agent $0.76, judge $0.42), with a hard cap per trial and per
@@ -204,12 +239,20 @@ run (`evaltrust/paidrun.py`).
 - **Minimum detectable difference** (α 0.05, power 0.8, from σ_w): one cell
   against one cell with n = 1 per side, 0.23; with n = 5, 0.10. The mean over
   all 9 cells, paired by cell: 0.077 at n = 1, 0.034 at n = 5.
-- **Naive single-run rule** ("alarm if a cell drops by more than 0.05"),
-  applied to pairs of real repeats of the *same* configuration: it fires on
-  **25% of cell pairs** [19%, 32%], and on 93% of whole 9-cell grids (at least
-  one cell alarms).
+- **After patch 0009** (exploratory: the 43 reproduced trials re-scored with
+  all patches, below), σ_w = 0.028. MDE is 0.11 for one cell at n = 1 and
+  0.05 at n = 5, and 0.036 / 0.016 for the 9-cell mean. On the same 43 trials
+  with the verifier as run, σ_w is 0.059.
+- **A hypothetical single-run rule** ("alarm if a cell drops by more than
+  0.05"; upstream has no regression alarm), applied to pairs of real repeats
+  of the *same* configuration, fires on **25% of cell pairs** (45 of 180
+  ordered pairs). The interval [15%, 34%] is a cluster bootstrap over the 9
+  cells, because pairs within a cell share trials. It also fires on 93% of
+  whole 9-cell grids (at least one cell alarms). After 0009 it fires on
+  25 of 164 pairs = 15% [9%, 22%], and on 82% of grids.
 - **Which checks flip**: browser checks BR-01/BR-02 differ between repeats
-  in 7 of 9 cells (pass rate 29%). CQ-P-05 (no live secrets) flips in 6 of 9
+  in 7 of 9 cells (pass rate 29%). BR-02, "No critical pageerror on load",
+  first waits for the composer, so it fails along with BR-01. CQ-P-05 (no live secrets) flips in 6 of 9
   cells, and the WF-E-02 judge verdict in 6 of 9. AR checks almost never flip
   (4 of 360 pairs disagree). Pairwise disagreement by family: BR 15%, WF-judge
   10%, WF-rule 8%, CQ 6%, AR 1%.
@@ -219,14 +262,24 @@ run (`evaltrust/paidrun.py`).
   [+0.006, +0.070]; skills − mcp = +0.048 [+0.011, +0.085]. The sign agrees
   with the committed grid's Codex and Cursor results.
 
-Most browser checks fail before any real interaction. In 30 of 45 trials
-the first failing browser check is a locator miss. Either the composer has a
-non-default label (`Type a message…`, `Write a message…`, `Ask
-anything...`, `Send a message…` with a Unicode ellipsis), or the composer
-was found and the send button is named "Send". In all 30, the page's
-accessibility snapshot in the failure note shows the textbox. So the BR-01/02
-flips above largely track which placeholder the agent happened to pick
-(patch 0009, part A2).
+Most browser checks fail before any real interaction. The per-trial evidence
+is in `results/reverify/br_evidence.json`.
+
+- BR-01 failed in 32 of 45 trials, each time waiting for the composer.
+  - In 30, the page's accessibility snapshot shows a textbox under another
+    label: `Type a message…`, `Write a message…`, `Ask anything...`, or
+    `Send a message…` with a Unicode ellipsis.
+  - In one (`pb-1__PfBoRWk`), the main area was still empty when the
+    snapshot was taken. The re-run shows `Send a message…`.
+  - In one (`pb-1__UH5MNY5`), the page was still `Loading…`.
+- BR-01 passed in the other 13.
+  - In 12 of them, BR-03 failed waiting for a button named "Send message"
+    while the app's button is named "Send".
+  - In the 13th (`g6-mastra__Froj3Ve`), the snapshot shows a "Send message"
+    button and no textbox.
+
+So the BR-01/02 flips above largely track which placeholder the agent
+happened to pick (patch 0009, part A2).
 
 ### Re-verifying the agents' apps (exploratory)
 
@@ -278,8 +331,8 @@ Each check that changed outcome, and the patch responsible:
 
 | check | change | trials | patch |
 |---|---|---|---|
-| BR-01 / BR-02 | fail → pass | 31 / 31 | 0009 (composer and send-button locator) |
-| BR-03 / BR-04 | fail → pass | 43 / 43 | 0009 (they are gated on the composer) |
+| BR-01 / BR-02 | fail → pass | 31 / 31 | 0009: both wait for the composer first (BR-02 is "No critical pageerror on load") |
+| BR-03 / BR-04 | fail → pass | 43 / 43 | 0009: in the re-run, 31 had waited for the composer and 12 for a send button named "Send message" (the apps' button is "Send") |
 | BR-05 | fail → pass | 1 (g8) | 0009 |
 | CQ-G-03 | fail → pass | 10 (all g1 mcp/skills) | 0005 (accept `@assistant-ui/ai-sdk`) |
 | CQ-P-06 | fail → N/A | 15 (all g1) | 0005 (no AssistantCloud in source) |
@@ -366,7 +419,7 @@ effort `low`). No prompt was tuned. The test items are every judged workflow
 check in the 45 main-run trials: 148 items (32 more were skipped by the
 verifier before any judge call because no `create` command was run).
 
-**Reference labels.** Nine Claude subagents each labelled one batch of
+**Reference labels.** Nine Claude subagents (Opus 5.5) each labelled one batch of
 whole trials, so each read a trial's transcript once for all its checks.
 Each worked in a directory holding only the rubrics, the instruction, an
 evidence file per item and the compact transcript, with no judge output
@@ -413,9 +466,9 @@ a fresh clone.
 | 0001 | Local Docker on arm64: skip the amd64-only Blaxel sandbox API install. Needed to run anything here; it does not change scoring. |
 | 0002 | Optional Anthropic judge backend (`JUDGE_PROVIDER=anthropic`). The four prompts and the `JudgeVerdict` schema are unchanged; OpenAI stays the default. |
 | 0003 | Repeated trials: `scripts/run.py --attempts N` (Harbor `n_attempts`), plus `--agent-kwarg`, `--model`, `--judge` and `--override-memory-mb`. `scripts/ingest.py` keeps every trial (not only the newest per cell) and writes the per-cell mean, SD and a t-interval. |
-| 0004 | `scripts/regress.py`: a regression gate that fires only when a drop is larger than run-to-run noise (stratified permutation test over cells, p < 0.05 and mean drop ≥ 0.03; per-cell and per-check flags Holm-adjusted). |
-| 0005 | Scoring: two conditional "not applicable" skip reasons were scored as failures; pb-1 CQ-G-03 now accepts `@assistant-ui/ai-sdk`, as six other cases already do. |
-| 0006 | g5: start Next before the eve sidecar (eve ≥ 0.84 starts eve itself). |
+| 0004 | `scripts/regress.py`: a regression gate that fires only when a drop is larger than run-to-run noise (stratified permutation test over cells, p < 0.05 and mean drop ≥ 0.03). Secondary flags: per-cell (moderated t-test, Holm) and per-check (exact permutation, Holm over the checks that can reach significance). |
+| 0005 | Scoring: two conditional "not applicable" skip reasons were scored as failures; pb-1 CQ-G-03 now accepts `@assistant-ui/ai-sdk`, as six other cases already do, and its title says so. |
+| 0006 | g5: start Next before the eve sidecar (since eve 0.83.0, Next's built-in eve server fails on a taken port). |
 | 0007 | pb-1 BR-06: wait for the run's outcome, not for the Stop button. |
 | 0008 | g3/g5/g6: do not count Next's route announcer as an alert. |
 | 0009 | Browser checks: find a composer built from `ComposerPrimitive` with its own placeholder, and a send button named "Send". |
@@ -426,7 +479,13 @@ How the gate behaves on real repeats, from part B (`results/noise.json`):
   "baseline" and a "candidate" half, 1,000 times. The gate fired on **5.2%**
   of splits [4.0%, 6.8%]. The naive rule (any cell drops by more than 0.05)
   fired on **84%**. With one trial per side, the gate fired on 4.9% and the
-  naive rule on 94%.
+  naive rule on 94%. The interval is Monte Carlo error over random splits of
+  this one data set. The check verifies the implementation's false-alarm
+  rate. It does not cover batch effects between a real baseline and
+  candidate, such as day-to-day `@latest` drift.
+- **Secondary flags (A/A).** Some cell was flagged in 3.8% of the 1,000 half
+  splits (2 vs 2 per cell) and in 2.0% of a separate 200. Some check was
+  flagged in 1.5% of those 200.
 - **Power.** Synthetic regressions force one check to fail in every
   candidate trial. With 1 / 2 trials per side the gate catches a broken AR-04
   (weight 2, about −0.05 reward) 49% / 86% of the time. The other two
@@ -435,8 +494,22 @@ How the gate behaves on real repeats, from part B (`results/noise.json`):
   it to fail changes nothing, and power is 5%. CQ-P-04 has weight 1, so a
   forced failure costs about 0.026 reward. That is below the gate's 0.03
   minimum drop, so the gate is built not to fire on it (18% / 31%). A
-  one-check CQ regression is too small for this gate; per-check flags are
-  the tool for that.
+  one-check CQ regression is too small for this gate. The per-check flag
+  caught the forced AR-04 and CQ-P-04 failures in 100% of simulations at both
+  1 and 2 trials per side, and BR-03 in none (it never passes).
+- **Minimum n for each output.**
+  - The gate: 1 trial per cell per side.
+  - Per-cell flags: a pooled SD with at least 4 degrees of freedom, e.g.
+    2 trials per side in 2 cells.
+  - Per-check flags: 1 trial per side, but at that n a check has to break in
+    at least 5 cells (smallest p = 2⁻⁵) to be flaggable when it is the only
+    check that changed.
+  - An earlier version tested each cell with an exact permutation test, like
+    the gate. It could not fire below 5 trials per side: 3 vs 3 has a
+    smallest p of 1/20 = α, and 4 vs 4 over 9 cells gives p_holm ≥ 0.129.
+    Plain Holm over about 30 checks at 1 trial per side gave p_holm ≥ 0.059,
+    so that version could never flag a check either. Both were fixed after
+    an outside review (tests in `tests/test_gate.py`).
 
 ## Pre-registered predictions: what held up
 
@@ -444,10 +517,10 @@ How the gate behaves on real repeats, from part B (`results/noise.json`):
 |---|---|---|
 | A1 | ≥ 80% of applicable mutants killed | **held**: 0.82 [0.68, 0.90] as run (36/44); 0.89 with patch 0008. The interval's lower end is below 0.80. |
 | A2 | at least one mutant survives | **held**: 8 survive as run, 5 with 0008/0009 |
-| A3 | gold controls not fully stable | **did not hold**: every gold control gave identical check outcomes across its runs (33 runs across 11 cases, plus 9 and 20 more under 0008 and 0009). The verifier is deterministic on a working app; the noise in part B comes from the agent. |
-| B1 | σ_w > 0.05 | **held, narrowly**: 0.058 |
+| A3 | gold controls not fully stable | **did not hold**: every gold control gave identical check outcomes across its runs (62 runs: 33 across 11 cases, plus 9 and 20 under 0008 and 0009). The verifier is deterministic on the gold apps. One agent app showed browser-level flakiness (`g6-mastra__Froj3Ve`, part B). |
+| B1 | σ_w > 0.05 | **held narrowly, with the verifier as run**: 0.058. After 0009 it is 0.028 (exploratory), which would not hold. |
 | B2 | workflow checks flip more than source checks | **not supported**: WF − CQ pairwise disagreement +0.035 [−0.022, +0.064]. Browser checks flip most (15%). |
-| B3 | naive single-run rule false-alarms on > 20% of same-config cell pairs | **held**: 25% [19%, 32%] |
+| B3 | naive single-run rule false-alarms on > 20% of same-config cell pairs | **held, with the verifier as run**: 25% [15%, 34%] (cluster bootstrap). After 0009 it is 15% [9%, 22%], below the 20% line (exploratory). |
 | B4 | skills ≥ none for Claude Code + Haiku 5.5 | **held**: +0.087 [+0.043, +0.128] |
 | C1 | judge accuracy vs reference labels ≥ 0.85 | **held**: 148/148 [0.975, 1.0], with the caveats on labels and class balance below |
 | C2 | ≥ 90% of items get the same verdict on all repeat calls | **held**: 146/148 = 98.6% [95.2%, 99.6%] |
@@ -474,8 +547,8 @@ How the gate behaves on real repeats, from part B (`results/noise.json`):
   possible agent mistakes. A kill rate measures these mutants, not all bugs.
   One expectation was wrong (g5 `no-eve-channel`: eve falls back to a default
   channel when the file is deleted, see eve's `auth-and-route-protection.md`).
-- **Reference labels are by Claude, not people.** Nine Claude subagents
-  labelled the judge items blind (no access to verdicts, written instructions
+- **Reference labels are by Claude, not people.** Nine Claude Opus 5.5
+  subagents labelled the judge items blind (no access to verdicts, written instructions
   in `results/judge/labelling-instructions.md`). They share a model family
   with the judge (Haiku 5.5), so shared blind spots would inflate agreement.
   In this sample WF-T-01 and WF-T-02 were pass for every item and WF-E-01
@@ -500,11 +573,29 @@ How the gate behaves on real repeats, from part B (`results/noise.json`):
   was excluded from the reproduced comparison. Re-verification re-scores only
   CQ/AR/BR checks. BR-05/BR-06 still fail on almost every agent app, for a
   reason I did not pin down (part B).
+- **Deviations from the pre-registration.**
+  - Gate power was planned at 1, 2 and 3 trials per side. With 5 trials per
+    cell, 3 vs 3 is impossible, so only 1 and 2 were run.
+  - Per-cell and per-check flags were planned "only at n ≥ 3", using the
+    gate's permutation test. Per-cell flags now use a moderated t-test from
+    2 trials per side. Per-check flags now apply from 1 trial per side,
+    with Holm restricted to checks that can reach significance (Tarone).
+    The pre-registered design could not fire at realistic n (part E).
+  - The naive rule's interval is now a cluster bootstrap over cells. The
+    pre-registered binomial interval treated dependent pairs as independent.
+- **Labelling cost.** The nine labelling subagents ran in my Claude Code
+  session, not on the API key, so they are not in the $2.50.
 - **Exploratory analyses** (composer-locator buckets, the 0005 rescoring and
   the re-verification of agent workspaces) were designed after seeing data
   and are labelled as such.
 
 ## Reproduce
+
+Needs Python 3.11+ and git. The Docker and paid steps also need Docker and
+Harbor 0.20, installed as the upstream README says
+(`uv tool install 'harbor[blaxel]==0.20'`; this repo's runs used a venv at
+`work/.venv`). `setup_upstream.sh` clones upstream from GitHub, so CI and
+the patch tests need network access and the pinned commit to stay available.
 
 ```bash
 scripts/setup_upstream.sh work/upstream           # clone at the pinned commit + all patches
@@ -515,8 +606,10 @@ python scripts/check_results.py --upstream work/upstream   # re-derive every com
 
 `check_results.py` recomputes the kill matrices, the noise analysis, the
 judge scores, the re-verification summary and the grid re-analysis from the
-committed raw data, and fails on any difference. CI runs all of the above
-with no API keys.
+committed raw data, and fails on any difference. For the 0005 rescoring and
+the CLI-gate and browser-check evidence, the per-trial rows need trial files
+that are not committed, so it re-derives every summary count from the
+committed rows. CI runs all of the above with no API keys.
 
 Docker and paid steps (not run in CI):
 
@@ -538,6 +631,8 @@ scripts/setup_upstream.sh work/upstream-0004 0004
 python -m evaltrust.reverify --jobs work/upstream/jobs \
   --arm published=work/upstream-0004 --arm patched=work/upstream --out work/reverify
 python scripts/reverify_summary.py work/reverify/records.jsonl --out results/reverify.json
+python scripts/collect_evidence.py work/upstream/jobs work/reverify    # CLI-gate and browser-check evidence
+python scripts/rescore_patched.py work/upstream/jobs --out results/rescore_0005.json
 
 # D: judge validation
 python -m evaltrust.judge_eval extract --upstream work/upstream --jobs work/upstream/jobs --out work/judge --split test
@@ -554,7 +649,7 @@ python -m evaltrust.judge_eval score --labels results/judge/labels.jsonl \
 Using the gate on your own runs, with the patched upstream:
 
 ```bash
-python scripts/run.py ... --attempts 3          # several trials per cell
+python scripts/run.py ... --attempts 2          # 1 is enough for the gate; per-cell flags need 2+ per side
 python scripts/ingest.py ...                     # keeps every trial, per-cell mean/SD/CI
 python scripts/regress.py --baseline old/latest.json --candidate new/latest.json
 ```
@@ -569,7 +664,7 @@ python scripts/regress.py --baseline old/latest.json --candidate new/latest.json
 | `mutants/<case>/*.toml` | mutants of the reference solutions, with expected failing checks and written predictions |
 | `repairs/<case>.toml` | minimal repairs to reference solutions that no longer build today |
 | `results/` | raw data (`mutation*/`, `noise/`, `judge/`, `reverify/`, `probes/`) and derived results (`*.json`, `killmatrix*.md`) |
-| `scripts/` | upstream setup, result checker, labelling workspace, 0005 rescoring, re-verification summary |
+| `scripts/` | upstream setup, result checker, labelling workspace, 0005 rescoring, re-verification summary, per-trial evidence (`collect_evidence.py`) |
 | `tests/`, `.github/workflows/ci.yml` | offline tests; CI uses no API keys |
 
 Mutant and repair diffs in `results/` keep only changed lines (no context),

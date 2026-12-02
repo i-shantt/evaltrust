@@ -7,6 +7,9 @@ Runs offline (no API keys, no Docker). CI runs it on every push.
   results/noise.json        <- results/noise/trials.json
   results/judge.json        <- results/judge/{labels,verdicts-*,items-*,rules,replay}.jsonl
   results/reverify.json     <- results/reverify/records.jsonl
+  results/rescore_0005.json, results/noise/cli_guard.json, results/reverify/br_evidence.json:
+                               summaries re-derived from their committed per-trial rows
+                               (the rows themselves need the uncommitted trial files)
   results/grid_reanalysis.json <- upstream report/latest.json (needs --upstream)
 
 A result whose inputs are not committed is reported as skipped, not passed.
@@ -132,6 +135,32 @@ def reverify_result():
         out.unlink()
 
 
+def _scripts():
+    if str(REPO / "scripts") not in sys.path:
+        sys.path.insert(0, str(REPO / "scripts"))
+
+
+def rescore_result():
+    path = RES / "rescore_0005.json"
+    if not path.is_file():
+        return None
+    _scripts()
+    import rescore_patched  # noqa: E402
+
+    return rescore_patched.summarise(json.loads(path.read_text())["trials"])
+
+
+def evidence_result(rel: str, fn: str):
+    path = RES / rel
+    if not path.is_file():
+        return None
+    _scripts()
+    import collect_evidence  # noqa: E402
+
+    rows = json.loads(path.read_text())["trials"]
+    return {"trials": rows, "summary": getattr(collect_evidence, fn)(rows)}
+
+
 def grid_result(upstream: Path | None):
     if upstream is None:
         return None
@@ -157,6 +186,9 @@ def main() -> None:
         check("noise", RES / "noise.json", noise_result),
         check("judge", RES / "judge.json", judge_result),
         check("re-verification (exploratory)", RES / "reverify.json", reverify_result),
+        check("0005 rescoring (exploratory)", RES / "rescore_0005.json", rescore_result),
+        check("CLI gate evidence", RES / "noise" / "cli_guard.json", lambda: evidence_result("noise/cli_guard.json", "cli_summary")),
+        check("browser-check evidence", RES / "reverify" / "br_evidence.json", lambda: evidence_result("reverify/br_evidence.json", "br_summary")),
         check("grid re-analysis", RES / "grid_reanalysis.json", lambda: grid_result(args.upstream)),
     ]
     print("\n".join(lines))

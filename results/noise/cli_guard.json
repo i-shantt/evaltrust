@@ -1,0 +1,636 @@
+{
+  "trials": [
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__5UFBMvY",
+      "case": "pb-1",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__PfBoRWk",
+      "case": "pb-1",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__UH5MNY5",
+      "case": "pb-1",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__e4tRwQv",
+      "case": "pb-1",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__ke2cdVW",
+      "case": "pb-1",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__6ikj5bE",
+      "case": "pb-1",
+      "surface": "mcp",
+      "calls": [
+        {
+          "args": "create chat-app 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__PXU7ZYw",
+      "case": "pb-1",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__XqdLxNm",
+      "case": "pb-1",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__cG8HCFr",
+      "case": "pb-1",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__mYJUjpN",
+      "case": "pb-1",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__5JEevNj",
+      "case": "pb-1",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --skip-install -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --skip-install 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__Cqi9JUg",
+      "case": "pb-1",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --skills=no 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '--skills=no'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__UaNpxp9",
+      "case": "pb-1",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --no-skills --skip-install",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__am9G7Sp",
+      "case": "pb-1",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__grUHpSW",
+      "case": "pb-1",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__PzU5Jee",
+      "case": "g6-mastra",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__a7SBDeB",
+      "case": "g6-mastra",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__mpYgQKM",
+      "case": "g6-mastra",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__psHfPUZ",
+      "case": "g6-mastra",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__uAfjAw4",
+      "case": "g6-mastra",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__6JuzW5e",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "calls": [
+        {
+          "args": "create --help 2",
+          "help": true,
+          "gate": false,
+          "unknown_option": false,
+          "output_first_line": "Usage: assistant-ui create [project-directory] [options]"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__DCFbL5M",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "calls": [
+        {
+          "args": "create chat-app --help 2",
+          "help": true,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "Usage: assistant-ui create [project-directory] [options]"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__Froj3Ve",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "calls": [
+        {
+          "args": "create chat-app --help 2",
+          "help": true,
+          "gate": false,
+          "unknown_option": false,
+          "output_first_line": "Usage: assistant-ui create [project-directory] [options]"
+        },
+        {
+          "args": "create chat-app --template default --use-npm --skip-install --no-skills",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__ZHhhXKZ",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__aRGsP3u",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__CgxkKHg",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --no-skills -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__H58Y77y",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__HvpyhHM",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__UzncXmE",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --skills=false 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '--skills=false'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --skip-install --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__ech2QhR",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "create chat-app -t default --use-npm --no-skills -y 2",
+          "help": false,
+          "gate": false,
+          "unknown_option": true,
+          "output_first_line": "error: unknown option '-y'"
+        },
+        {
+          "args": "create chat-app -t default --use-npm --no-skills 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": true,
+      "wf_e01_item": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__BY3gSA2",
+      "case": "g8-vite",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__GhbCcRj",
+      "case": "g8-vite",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__QWJRQRy",
+      "case": "g8-vite",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__ecVXz8U",
+      "case": "g8-vite",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__i3ejagG",
+      "case": "g8-vite",
+      "surface": "none",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__7dmongn",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__N3ardD5",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__Ps3M49k",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__YqpiaHf",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__gmPFzkj",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__26gp8xi",
+      "case": "g8-vite",
+      "surface": "skills",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__7YjE7QE",
+      "case": "g8-vite",
+      "surface": "skills",
+      "calls": [],
+      "gate_hit": false,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__LasvCRv",
+      "case": "g8-vite",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "init -y 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "README.md"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__cDSyda4",
+      "case": "g8-vite",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "init -y --use-npm --skip-install 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__xaZ4iGv",
+      "case": "g8-vite",
+      "surface": "skills",
+      "calls": [
+        {
+          "args": "add thread -y 2",
+          "help": false,
+          "gate": true,
+          "unknown_option": false,
+          "output_first_line": "assistant-ui: you're running as a coding agent. Run `npx assistant-ui@latest setup` instead; it opens a guided setup in the user's browser and gives you the ste"
+        }
+      ],
+      "gate_hit": true,
+      "first_attempt_unknown_option": false,
+      "wf_e01_item": false
+    }
+  ],
+  "summary": {
+    "trials": 45,
+    "gate_hit": 17,
+    "gate_hit_by_command": {
+      "create": 14,
+      "init": 2,
+      "add": 1
+    },
+    "gate_hit_by_case": {
+      "pb-1": 6,
+      "g6-mastra": 8,
+      "g8-vite": 3
+    },
+    "gate_hit_by_surface": {
+      "mcp": 4,
+      "skills": 13
+    },
+    "wf_e01_items": 13,
+    "wf_e01_items_gate_hit": 13,
+    "wf_e01_items_first_attempt_unknown_option": 7
+  }
+}

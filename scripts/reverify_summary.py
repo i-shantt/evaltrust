@@ -22,7 +22,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from evaltrust.noise import reward_from_checks  # noqa: E402
+from evaltrust.noise import noise_summary, reward_from_checks  # noqa: E402
 from evaltrust.stats import wilson  # noqa: E402
 
 PRODUCT = ("CQ-", "AR-", "BR-")
@@ -50,6 +50,13 @@ def paired_boot(xs: list[float], reps: int = 10_000, seed: int = 0) -> list[floa
     rng = random.Random(seed)
     draws = sorted(sum(rng.choice(xs) for _ in xs) / len(xs) for _ in range(reps))
     return [draws[int(0.025 * reps)], draws[int(0.975 * reps) - 1]]
+
+
+def _groups(rows: list[dict], key: str) -> dict[str, list[float]]:
+    out: dict[str, list[float]] = defaultdict(list)
+    for x in rows:
+        out[f"{x['case']}/{x['surface']}"].append(x[key])
+    return dict(out)
 
 
 def pooled_sd(rows: list[dict], key: str, reproduced_only: bool) -> float:
@@ -162,6 +169,12 @@ def main(argv: list[str] | None = None) -> None:
             for key in ("reward_original", "reward_published_rerun", "reward_patched")
             for only in (False, True)
         },
+        # sigma_w, MDE and the naive rule's A/A rate on the same reproduced trials,
+        # scored with the verifier as run and with all patches
+        "noise_on_reproduced_trials": {
+            key: noise_summary(_groups([x for x in rows if x["reproduced"]], key))
+            for key in ("reward_original", "reward_patched")
+        },
         "check_flips": {k: dict(v) for k, v in sorted(flips.items())},
         "cells": cell_rows,
         "surface_diffs": surface,
@@ -174,6 +187,10 @@ def main(argv: list[str] | None = None) -> None:
     print(f"patched - published (full reward): {out['patched_minus_published']['mean']:+.3f} {out['patched_minus_published']['ci']}")
     for c in cell_rows:
         print(f"  {c['case']}/{c['surface']}: orig {c['reward_original']:.3f} rerun {c['reward_published_rerun']:.3f} patched {c['reward_patched']:.3f}")
+    for key, v in out["noise_on_reproduced_trials"].items():
+        na = v["naive_false_alarm"]
+        print(f"  {key}: sigma_w {v['sigma_w']:.4f}; naive {na['alarms']}/{na['ordered_pairs']} = {na['cell_pair_alarm_rate']:.3f} {[round(c, 3) for c in na['ci']]}; "
+              + ", ".join(f"n={r['n_per_arm']}: one cell {r['mde_one_cell']:.3f}" for r in v["mde"]))
     print("pooled within-cell SD:", {k: round(v, 4) for k, v in out["pooled_within_cell_sd"].items()})
     for k, v in out["check_flips"].items():
         print(f"  {k}: {dict(v)}")

@@ -879,12 +879,14 @@
   ],
   "naive_false_alarm": {
     "cell_pair_alarm_rate": 0.25,
-    "ci": [
-      0.1924130893803151,
-      0.3180346595804914
-    ],
+    "alarms": 45,
     "ordered_pairs": 180,
-    "whole_grid_any_cell_alarm_rate": 0.9334,
+    "ci": [
+      0.15,
+      0.34444444444444444
+    ],
+    "ci_method": "cluster bootstrap over cells",
+    "whole_grid_any_cell_alarm_rate": 0.9318,
     "grid_cells": 9
   },
   "surface_effects": [
@@ -961,7 +963,9 @@
     "naive_ci": [
       0.8149299903062807,
       0.860475467440513
-    ]
+    ],
+    "ci_note": "Monte Carlo error over random splits only",
+    "any_cell_flag_rate": 0.038
   },
   "gate_aa_n1": {
     "splits": 1000,
@@ -975,7 +979,26 @@
     "naive_ci": [
       0.9190992674988255,
       0.9495637991017706
-    ]
+    ],
+    "ci_note": "Monte Carlo error over random splits only",
+    "any_cell_flag_rate": 0.0
+  },
+  "gate_aa_flags_n2": {
+    "splits": 200,
+    "n_per_side": 2,
+    "gate_false_alarm": 0.05,
+    "gate_ci": [
+      0.02738264560076393,
+      0.08957814813877599
+    ],
+    "naive_false_alarm": 0.825,
+    "naive_ci": [
+      0.7663556885175099,
+      0.8713948493372666
+    ],
+    "ci_note": "Monte Carlo error over random splits only",
+    "any_cell_flag_rate": 0.02,
+    "any_check_flag_rate": 0.015
   },
   "gate_power": [
     {
@@ -983,6 +1006,7 @@
       "q": 1.0,
       "n_per_side": 1,
       "power": 0.49333333333333335,
+      "per_check_flag_power": 1.0,
       "naive_alarm_rate": 1.0,
       "sims": 300
     },
@@ -991,6 +1015,7 @@
       "q": 1.0,
       "n_per_side": 2,
       "power": 0.8633333333333333,
+      "per_check_flag_power": 1.0,
       "naive_alarm_rate": 1.0,
       "sims": 300
     },
@@ -999,6 +1024,7 @@
       "q": 1.0,
       "n_per_side": 1,
       "power": 0.05,
+      "per_check_flag_power": 0.0,
       "naive_alarm_rate": 0.9333333333333333,
       "sims": 300
     },
@@ -1007,6 +1033,7 @@
       "q": 1.0,
       "n_per_side": 2,
       "power": 0.04666666666666667,
+      "per_check_flag_power": 0.0,
       "naive_alarm_rate": 0.8533333333333334,
       "sims": 300
     },
@@ -1015,6 +1042,7 @@
       "q": 1.0,
       "n_per_side": 1,
       "power": 0.18,
+      "per_check_flag_power": 1.0,
       "naive_alarm_rate": 0.9933333333333333,
       "sims": 300
     },
@@ -1023,6 +1051,7 @@
       "q": 1.0,
       "n_per_side": 2,
       "power": 0.31,
+      "per_check_flag_power": 1.0,
       "naive_alarm_rate": 0.9933333333333333,
       "sims": 300
     }
