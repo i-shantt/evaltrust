@@ -14,7 +14,7 @@ be trusted and patches the gaps I found.
 **TL;DR.**
 1. Browser checks recognised only the default composer labels. With that fixed (patch 0009, with 0005–0008), the same 45 agent apps score +0.198 higher and within-cell noise halves (exploratory, 43 reproduced trials).
 2. The `setup` skill points agents at `assistant-ui create`, which the CLI has refused to run for coding agents since 0.0.133 (2026-11-12). 17 of 45 trials ran into it.
-3. A regression gate (patch 0004) fires on 5% of same-configuration splits, where a naive "dropped by 0.05" rule fires on 84%.
+3. A regression gate (patch 0004) fires on 5% of same-configuration splits. A hypothetical "alarm if any of the 9 cells dropped by more than 0.05" rule fires on 84% (verifier as run).
 
 **What is reproduced from upstream.** The upstream repo has no license.
 Changes to it ship as patches against the pinned commit (`patches/`), and
@@ -68,7 +68,7 @@ All intervals are 95%. The date is 2026-12-02 throughout.
   hypothetical "alarm if a cell dropped by more than 0.05" rule fires on 25%
   [15%, 34%] of cell pairs that are the same configuration run twice, and on
   15% [9%, 22%] after 0009. The included gate fires on 5.2% of random
-  same-configuration splits, against 84% for that rule.
+  same-configuration splits. Applied across all 9 cells at once (alarm if any cell drops by more than 0.05), that rule fires on 84%.
 - **The grid's main claim holds up with intervals.** For Codex, skills beat
   no docs by +0.255 [+0.157, +0.354] (10 of 11 cases better, none worse).
   For Claude Code + Haiku 5.5, skills beat no docs by +0.087 [+0.043, +0.128].
