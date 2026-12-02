@@ -1,0 +1,99 @@
+"""Re-analyse a committed coding-agent-evals grid (report/latest.json).
+
+The grid holds one run per (case, harness, surface, mode). Cases are the unit
+of replication here: for each harness we pair the surfaces by case and report
+the mean paired difference with a bootstrap CI over cases, the win/tie/loss
+count and an exact sign test. This says how consistently one surface beats
+another *across cases*; it cannot say whether a single cell's score would
+repeat, because each cell was run once.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from .stats import paired_bootstrap, sign_test_p
+
+PAIRS = (("none", "skills"), ("mcp", "skills"), ("none", "mcp"))
+TIE_EPS = 1e-9
+
+
+def load_runs(path: Path, mode: str = "low") -> list[dict]:
+    data = json.loads(Path(path).read_text())
+    return [r for r in data.get("runs") or [] if r.get("mode", "low") == mode]
+
+
+def cells(runs: list[dict]) -> dict[str, dict[str, dict[str, float]]]:
+    """harness -> surface -> case -> reward."""
+    out: dict[str, dict[str, dict[str, float]]] = defaultdict(lambda: defaultdict(dict))
+    for r in runs:
+        if r.get("reward") is None:
+            continue
+        out[r["harness"]][r["surface"]][r["caseId"]] = float(r["reward"])
+    return out
+
+
+def paired_surface_diffs(runs: list[dict], *, reps: int = 10_000, seed: int = 0) -> list[dict]:
+    rows = []
+    for harness, by_surface in sorted(cells(runs).items()):
+        for a, b in PAIRS:
+            common = sorted(set(by_surface.get(a, {})) & set(by_surface.get(b, {})), key=_case_key)
+            if len(common) < 3:
+                continue
+            xa = [by_surface[a][c] for c in common]
+            xb = [by_surface[b][c] for c in common]
+            ci = paired_bootstrap(xa, xb, reps=reps, seed=seed)
+            wins = sum(1 for x, y in zip(xa, xb) if y - x > TIE_EPS)
+            losses = sum(1 for x, y in zip(xa, xb) if x - y > TIE_EPS)
+            rows.append(
+                {
+                    "harness": harness,
+                    "comparison": f"{b} - {a}",
+                    "n_cases": len(common),
+                    "mean_diff": ci.estimate,
+                    "ci_low": ci.low,
+                    "ci_high": ci.high,
+                    "better": wins,
+                    "worse": losses,
+                    "tied": len(common) - wins - losses,
+                    "sign_test_p": sign_test_p(wins, losses),
+                }
+            )
+    return rows
+
+
+def _case_key(cid: str) -> int:
+    digits = "".join(ch for ch in cid if ch.isdigit())
+    return int(digits) if digits else 0
+
+
+def main(argv: list[str] | None = None) -> None:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("latest_json", type=Path)
+    p.add_argument("--mode", default="low")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args(argv)
+    runs = load_runs(args.latest_json, args.mode)
+    result = {
+        "source": str(args.latest_json),
+        "n_runs": len(runs),
+        "paired_surface_diffs": paired_surface_diffs(runs),
+    }
+    text = json.dumps(result, indent=2)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text + "\n")
+    for row in result["paired_surface_diffs"]:
+        print(
+            f"{row['harness']:<12} {row['comparison']:<14} n={row['n_cases']:<3}"
+            f" {row['mean_diff']:+.3f} [{row['ci_low']:+.3f}, {row['ci_high']:+.3f}]"
+            f"  better {row['better']} / worse {row['worse']} / tied {row['tied']}"
+            f"  sign p={row['sign_test_p']:.4f}"
+        )
+
+
+if __name__ == "__main__":
+    main()
