@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -59,23 +60,72 @@ def load_mutants(mutants_dir: Path, case_id: str) -> list[dict]:
     return out
 
 
-def build_gold(image: str, upstream: Path, folder: str, case_id: str, out_dir: Path, memory: str) -> str:
+def apply_repair(name: str, upstream: Path, folder: str, repair: dict, out_dir: Path) -> None:
+    """Apply a disclosed gold repair (same edit format as mutants) inside the
+    gold-build container, after solve.sh and before the snapshot. Saves the diff."""
+    sh(["docker", "cp", str(upstream / "tasks" / folder / "tests"), f"{name}:/tests"])
+    root = sh(["docker", "exec", name, "python3", "/tests/lib/workspace.py", "--print-root"]).stdout.strip()
+    spec_path = out_dir / "repair.json"
+    spec_path.write_text(json.dumps({k: v for k, v in repair.items() if not k.startswith("_")}, indent=2))
+    sh(["docker", "cp", str(spec_path), f"{name}:/tmp/repair.json"])
+    sh(["docker", "cp", str(APPLY_SCRIPT), f"{name}:/tmp/mutant_apply.py"])
+    excludes = " ".join(f"--exclude={e}" for e in SOURCE_EXCLUDES)
+    sh(["docker", "exec", name, "bash", "-lc", f"mkdir -p /tmp/gold-orig && cd {root} && tar {excludes} -cf - . | tar -C /tmp/gold-orig -xf -"])
+    proc = sh(["docker", "exec", name, "python3", "/tmp/mutant_apply.py", "/tmp/repair.json", root], check=False)
+    (out_dir / "repair.log").write_text(proc.stdout + proc.stderr)
+    if proc.returncode != 0:
+        raise RuntimeError(f"gold repair did not apply: {proc.stderr.strip()}")
+    diff_excludes = " ".join(f"-x {e}" for e in SOURCE_EXCLUDES)
+    diff = sh(["docker", "exec", name, "bash", "-lc", f"cd / && diff -ruN {diff_excludes} /tmp/gold-orig {root} || true"]).stdout
+    (out_dir / "repair.diff").write_text(diff)
+    sh(["docker", "exec", name, "bash", "-lc", "rm -rf /tmp/gold-orig /tests /tmp/repair.json /tmp/mutant_apply.py"])
+    print(f"  gold repair applied ({len(diff.splitlines())} diff lines)", flush=True)
+
+
+def build_gold(
+    image: str, upstream: Path, folder: str, case_id: str, out_dir: Path, memory: str,
+    attempts: int = 3, repair: dict | None = None,
+) -> str:
+    """Run the case's solve.sh in a fresh container and snapshot it.
+
+    The scaffolder downloads templates from GitHub, which sometimes times out
+    (rate limiting); retry in a fresh container with a backoff.
+    """
     name = f"et-{case_id}-gold-build"
-    sh(["docker", "rm", "-f", name], check=False)
-    sh(["docker", "run", "-d", "--name", name, "--memory", memory, "--cpus", "4", image])
-    try:
-        sh(["docker", "cp", str(upstream / "tasks" / folder / "solution"), f"{name}:/solution"])
-        t0 = time.time()
-        proc = sh(["docker", "exec", name, "bash", "-lc", "bash /solution/solve.sh"], check=False, timeout=3600)
-        (out_dir / "solve.log").write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr)
-        if proc.returncode != 0:
-            raise RuntimeError(f"solve.sh failed for {case_id} (exit {proc.returncode}); see {out_dir / 'solve.log'}")
-        print(f"  gold built in {time.time() - t0:.0f}s", flush=True)
-        snap = f"evaltrust-snap:{case_id}"
-        sh(["docker", "commit", name, snap])
-        return snap
-    finally:
+    for attempt in range(1, attempts + 1):
         sh(["docker", "rm", "-f", name], check=False)
+        sh(["docker", "run", "-d", "--name", name, "--memory", memory, "--cpus", "4", image])
+        try:
+            sh(["docker", "cp", str(upstream / "tasks" / folder / "solution"), f"{name}:/solution"])
+            if repair and repair.get("solve_edit"):
+                # Disclosed edits to the case's solve script itself (e.g. a cosmetic
+                # step that aborts the whole oracle under `set -e`).
+                spec_path = out_dir / "solve-repair.json"
+                spec_path.write_text(json.dumps({"edit": repair["solve_edit"]}, indent=2))
+                sh(["docker", "cp", str(spec_path), f"{name}:/tmp/solve-repair.json"])
+                sh(["docker", "cp", str(APPLY_SCRIPT), f"{name}:/tmp/mutant_apply.py"])
+                sh(["docker", "exec", name, "bash", "-lc", "cp -r /solution /tmp/solution-orig"])
+                sh(["docker", "exec", name, "python3", "/tmp/mutant_apply.py", "/tmp/solve-repair.json", "/solution"])
+                d = sh(["docker", "exec", name, "bash", "-lc", "cd / && diff -ruN /tmp/solution-orig /solution || true"]).stdout
+                (out_dir / "solve-repair.diff").write_text(d)
+            t0 = time.time()
+            proc = sh(["docker", "exec", name, "bash", "-lc", "bash /solution/solve.sh"], check=False, timeout=3600)
+            (out_dir / "solve.log").write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr)
+            if proc.returncode == 0:
+                print(f"  gold built in {time.time() - t0:.0f}s (attempt {attempt})", flush=True)
+                if repair is not None and repair.get("edit"):
+                    apply_repair(name, upstream, folder, repair, out_dir)
+                snap = f"evaltrust-snap:{case_id}"
+                sh(["docker", "commit", name, snap])
+                return snap
+            transient = re.search(r"timed out|rate limit|ETIMEDOUT|ECONNRESET|EAI_AGAIN|503|502", proc.stdout + proc.stderr, re.I)
+            if not transient or attempt == attempts:
+                raise RuntimeError(f"solve.sh failed for {case_id} (exit {proc.returncode}); see {out_dir / 'solve.log'}")
+            print(f"  solve.sh transient failure (attempt {attempt}); retrying", flush=True)
+        finally:
+            sh(["docker", "rm", "-f", name], check=False)
+        time.sleep(90 * attempt)
+    raise RuntimeError("unreachable")
 
 
 def dump_source(snap: str, case_id: str, dest: Path) -> None:
@@ -170,8 +220,14 @@ def run_case(args: argparse.Namespace, case_id: str) -> list[dict]:
     only = set(args.only.split(",")) if args.only else None
     print(f"[{time.strftime('%H:%M:%S')}] {case_id}: {len(mutants)} mutants, {args.controls} gold controls", flush=True)
     snap = f"evaltrust-snap:{case_id}"
+    repair = None
     if not (args.reuse_snapshot and sh(["docker", "image", "inspect", snap], check=False).returncode == 0):
-        snap = build_gold(image, upstream, folder, case_id, out_dir, args.memory)
+        repair = None
+        if args.repairs:
+            rp = Path(args.repairs) / f"{case_id}.toml"
+            if rp.is_file():
+                repair = tomllib.loads(rp.read_text())
+        snap = build_gold(image, upstream, folder, case_id, out_dir, args.memory, repair=repair)
     if args.dump:
         dump_source(snap, case_id, Path(args.dump).resolve() / case_id)
     records = []
@@ -182,6 +238,7 @@ def run_case(args: argparse.Namespace, case_id: str) -> list[dict]:
             if only and variant not in only:
                 continue
             rec = run_variant(snap, upstream, folder, case_id, variant, spec, out_dir, args.memory)
+            rec["gold_repaired"] = repair is not None
             if spec is not None:
                 rec["expect_fail"] = list(spec.get("expect_fail", []))
                 rec["behaviour"] = spec.get("behaviour", "")
@@ -210,6 +267,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--image-tag", default="evaltrust-task")
     p.add_argument("--keep-snapshot", action="store_true")
     p.add_argument("--reuse-snapshot", action="store_true")
+    p.add_argument("--repairs", help="repairs/ directory: <case>.toml applied to the gold app before snapshotting")
     p.add_argument("--dump", help="copy each gold app's source to DIR/<case> (for writing mutants)")
     args = p.parse_args(argv)
     for case_id in args.cases.split(","):

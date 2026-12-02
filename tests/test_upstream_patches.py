@@ -242,3 +242,31 @@ def test_ingest_keeps_all_trials_and_cis(upstream, tmp_path):
 
 def test_regress_script_is_gate_module(upstream):
     assert (upstream / "scripts" / "regress.py").read_text() == (REPO / "evaltrust" / "gate.py").read_text()
+
+
+# ------------------------------------------------------------ scoring fix --
+
+def test_conditional_na_skips_are_not_scored_as_failures(upstream, tmp_path):
+    tests_dir = upstream / "tasks" / "pb-1" / "tests"
+    report = _fresh_import(tests_dir / "report.py", "et_report", [tests_dir])
+    checks = [
+        {"name": "CQ-G-01", "passed": True},
+        {"name": "CQ-P-06", "passed": False, "status": "skipped", "notes": "no AssistantCloud in source"},
+        {"name": "CQ-G-04", "passed": False, "status": "skipped", "notes": "Cloud-only provider; no @ai-sdk/* required"},
+        {"name": "WF-S-02", "passed": False, "status": "skipped", "notes": "skipped because WF-S-01 failed"},
+    ]
+    reward = tmp_path / "reward.txt"
+    report.write_results(tmp_path / "checks.json", reward, checks)
+    # CQ-G-01 passes (1), the cascade skip still counts as a failure (1): 1/2.
+    assert reward.read_text().strip() == "0.5000"
+
+
+def test_pb1_cq_g_03_accepts_either_ai_sdk_package(upstream, tmp_path):
+    tests_dir = upstream / "tasks" / "pb-1" / "tests"
+    code = _fresh_import(tests_dir / "test_code.py", "et_code", [tests_dir])
+    for pkg in ("@assistant-ui/ai-sdk", "@assistant-ui/react-ai-sdk"):
+        (tmp_path / "package.json").write_text(json.dumps({"dependencies": {pkg: "latest", "ai": "^7"}}))
+        code.test_cq_g_03_ai_sdk_packages(tmp_path)
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {"ai": "^7"}}))
+    with pytest.raises(AssertionError):
+        code.test_cq_g_03_ai_sdk_packages(tmp_path)

@@ -7,6 +7,7 @@ Subcommands
            verdicts are written to a separate file so labelling can be blind.
   rules    Deterministic reference labels for WF-E-01 / WF-E-02 from exit
            codes and error text of create/build commands.
+  sample   Seeded, check-stratified sample of items to label (reads no verdicts).
   replay   Re-ask the Anthropic judge k more times per item (paid).
   score    Join reference labels with verdicts: accuracy, Cohen's kappa with
            bootstrap CIs, confusion matrix, repeat-call stability.
@@ -23,6 +24,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .cost import price_request, usage_from_api
 from .stats import kappa_ci, wilson
 
 JUDGE_CHECKS = ("WF-E-01", "WF-E-02", "WF-T-01", "WF-T-02")
@@ -232,10 +234,33 @@ def cmd_replay(args: argparse.Namespace) -> None:
                 except run.JudgeInfraError as exc:
                     meta = run._last_call_meta()
                     row = {"item": item["item"], "rep": rep, "verdict": "error", "error": str(exc), **meta}
-                spent += (int(meta.get("input_tokens") or 0) * 0.10 + int(meta.get("output_tokens") or 0) * 0.50) / 1e6
+                usd, _ = price_request(
+                    str(meta.get("model") or "claude-haiku-5-5"),
+                    usage_from_api({"input_tokens": meta.get("input_tokens") or 0, "output_tokens": meta.get("output_tokens") or 0}),
+                )
+                spent += usd
                 fh.write(json.dumps(row) + "\n")
                 fh.flush()
     print(f"replay done; spent ${spent:.4f} (token estimate)")
+
+
+def cmd_sample(args: argparse.Namespace) -> None:
+    """Seeded sample of items to label, stratified by check. Reads only the
+    items file (never verdicts), so the sample cannot depend on the judge."""
+    import random
+
+    items = [json.loads(line) for line in Path(args.items).read_text().splitlines() if line.strip()]
+    by_check = defaultdict(list)
+    for it in items:
+        by_check[it["check"]].append(it)
+    rng = random.Random(args.seed)
+    chosen = []
+    for check in sorted(by_check):
+        pool = sorted(by_check[check], key=lambda it: it["item"])
+        chosen += rng.sample(pool, min(args.per_check, len(pool)))
+    rng.shuffle(chosen)
+    Path(args.out).write_text("".join(json.dumps({"item": it["item"], "check": it["check"]}) + "\n" for it in chosen))
+    print(f"sampled {len(chosen)} of {len(items)} items -> {args.out}")
 
 
 def _load(path: Path, key: str = "item") -> dict[str, dict]:
@@ -343,6 +368,11 @@ def main(argv: list[str] | None = None) -> None:
     rp.add_argument("--out", required=True)
     rp.add_argument("--k", type=int, default=3)
     rp.add_argument("--cap", type=float, required=True)
+    sm = sub.add_parser("sample")
+    sm.add_argument("--items", required=True)
+    sm.add_argument("--out", required=True)
+    sm.add_argument("--per-check", type=int, default=10)
+    sm.add_argument("--seed", type=int, default=20261202)
     s = sub.add_parser("score")
     s.add_argument("--labels", required=True)
     s.add_argument("--verdicts", nargs="+", required=True)
@@ -351,7 +381,7 @@ def main(argv: list[str] | None = None) -> None:
     s.add_argument("--replay")
     s.add_argument("--out")
     args = p.parse_args(argv)
-    {"extract": cmd_extract, "rules": cmd_rules, "replay": cmd_replay, "score": cmd_score}[args.cmd](args)
+    {"extract": cmd_extract, "rules": cmd_rules, "replay": cmd_replay, "sample": cmd_sample, "score": cmd_score}[args.cmd](args)
 
 
 if __name__ == "__main__":

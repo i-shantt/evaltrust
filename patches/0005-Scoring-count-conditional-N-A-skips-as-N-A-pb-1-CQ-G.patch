@@ -1,0 +1,201 @@
+From 6c44c9908b3a450599b335d1b25437a2a013cdb3 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 04:37:54 -0800
+Subject: [PATCH] Scoring: count conditional N/A skips as N/A; pb-1 CQ-G-03
+ accepts @assistant-ui/ai-sdk like the other cases
+
+CQ-P-06 (pb-1) skips with "no AssistantCloud in source" and CQ-G-04 skips
+with "Cloud-only provider" when their condition does not apply. report.py
+only treats three prefixes as planned N/A, so these skips were scored as
+failures. pb-1's CQ-G-03 still required @assistant-ui/react-ai-sdk, while the
+six other cases with this check also accept @assistant-ui/ai-sdk (the package
+the current with-ai-sdk-v7 example installs).
+---
+ tasks/g10-chatgpt-shell/tests/report.py | 3 +++
+ tasks/g11-claude-shell/tests/report.py  | 3 +++
+ tasks/g3-editable-page/tests/report.py  | 3 +++
+ tasks/g4-mcp-apps/tests/report.py       | 3 +++
+ tasks/g5-eve/tests/report.py            | 3 +++
+ tasks/g6-mastra/tests/report.py         | 3 +++
+ tasks/g7-langgraph/tests/report.py      | 3 +++
+ tasks/g8-vite/tests/report.py           | 3 +++
+ tasks/g9-react-native/tests/report.py   | 3 +++
+ tasks/pb-1/tests/report.py              | 3 +++
+ tasks/pb-1/tests/test_code.py           | 6 ++++--
+ tasks/pb-2/tests/report.py              | 3 +++
+ 12 files changed, 37 insertions(+), 2 deletions(-)
+
+diff --git a/tasks/g10-chatgpt-shell/tests/report.py b/tasks/g10-chatgpt-shell/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g10-chatgpt-shell/tests/report.py
++++ b/tasks/g10-chatgpt-shell/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g11-claude-shell/tests/report.py b/tasks/g11-claude-shell/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g11-claude-shell/tests/report.py
++++ b/tasks/g11-claude-shell/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g3-editable-page/tests/report.py b/tasks/g3-editable-page/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g3-editable-page/tests/report.py
++++ b/tasks/g3-editable-page/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g4-mcp-apps/tests/report.py b/tasks/g4-mcp-apps/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g4-mcp-apps/tests/report.py
++++ b/tasks/g4-mcp-apps/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g5-eve/tests/report.py b/tasks/g5-eve/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g5-eve/tests/report.py
++++ b/tasks/g5-eve/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g6-mastra/tests/report.py b/tasks/g6-mastra/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g6-mastra/tests/report.py
++++ b/tasks/g6-mastra/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g7-langgraph/tests/report.py b/tasks/g7-langgraph/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g7-langgraph/tests/report.py
++++ b/tasks/g7-langgraph/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g8-vite/tests/report.py b/tasks/g8-vite/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g8-vite/tests/report.py
++++ b/tasks/g8-vite/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/g9-react-native/tests/report.py b/tasks/g9-react-native/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/g9-react-native/tests/report.py
++++ b/tasks/g9-react-native/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/pb-1/tests/report.py b/tasks/pb-1/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/pb-1/tests/report.py
++++ b/tasks/pb-1/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+diff --git a/tasks/pb-1/tests/test_code.py b/tasks/pb-1/tests/test_code.py
+index a1891bd..2e0a286 100644
+--- a/tasks/pb-1/tests/test_code.py
++++ b/tasks/pb-1/tests/test_code.py
+@@ -36,8 +36,10 @@ def test_cq_g_02_react_package(app_root: Path) -> None:
+ 
+ 
+ def test_cq_g_03_ai_sdk_packages(app_root: Path) -> None:
+-    """CQ-G-03 Depends on @assistant-ui/react-ai-sdk and ai."""
+-    assert package_has(app_root, "@assistant-ui/react-ai-sdk")
++    """CQ-G-03 Depends on an assistant-ui AI SDK package and ai."""
++    assert package_has(app_root, "@assistant-ui/react-ai-sdk") or package_has(
++        app_root, "@assistant-ui/ai-sdk"
++    )
+     assert package_has(app_root, "ai")
+ 
+ 
+diff --git a/tasks/pb-2/tests/report.py b/tasks/pb-2/tests/report.py
+index 2f5ac54..c259037 100644
+--- a/tasks/pb-2/tests/report.py
++++ b/tasks/pb-2/tests/report.py
+@@ -15,6 +15,9 @@ _PLANNED_NA_PREFIXES = (
+     "gold skips workflow",
+     "no assistant-ui create command",
+     "no TypeScript or package build command",
++    # Conditional checks whose test skips when the condition does not apply.
++    "no AssistantCloud in source",
++    "Cloud-only provider; no @ai-sdk/* required",
+ )
+ 
+ # App-run + browser product checks count double vs code/workflow.
+-- 
+2.50.1 (Apple Git-155)
+

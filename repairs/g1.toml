@@ -1,0 +1,12 @@
+# Gold repair for g1 (pb-1). Applied after solution/solve.sh, before the gold
+# snapshot; the resulting diff is saved as results/mutation/g1/repair.diff.
+problem = "The overlay's app/page.tsx imports useChatRuntime from @assistant-ui/react-ai-sdk, but the current with-ai-sdk-v7 example depends on @assistant-ui/ai-sdk only, so next build fails with Module not found."
+fix = "Import from the package the scaffold installs (@assistant-ui/ai-sdk, whose README shows this exact import)."
+checks_touched = ["CQ-G-03"]
+note = "CQ-G-03 asserts @assistant-ui/react-ai-sdk is in package.json, so it still fails on the repaired, working app."
+
+[[edit]]
+op = "replace"
+file = "app/page.tsx"
+find = '''from "@assistant-ui/react-ai-sdk";'''
+with = '''from "@assistant-ui/ai-sdk";'''

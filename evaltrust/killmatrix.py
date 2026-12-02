@@ -50,6 +50,7 @@ def analyse(records: dict[str, dict[str, dict]]) -> dict:
             {
                 "case": case,
                 "gold_runs": len(golds),
+                "gold_repaired": any(g.get("gold_repaired") for g in golds),
                 "gold_rewards": [g.get("reward") for g in golds],
                 "checks_failing_on_gold": failing_on_gold,
                 "checks_unstable_across_gold": unstable,

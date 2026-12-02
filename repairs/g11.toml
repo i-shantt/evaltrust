@@ -1,0 +1,11 @@
+problem = "solution/solve.sh runs overlay/scripts/patch-claude-thread.mjs, which adds a cosmetic empty-state heading. Its anchor (<div className=\"mb-14 flex flex-col gap-y-6 empty:hidden\">) is no longer in the current Claude preset's thread.aui.tsx, so the script exits 1 and, under set -e, the oracle stops before fix-scaffold-ts.mjs and `npm install zod` run."
+fix = "Let the cosmetic patch fail without aborting the oracle (no check looks for the heading)."
+checks_touched = []
+
+[[solve_edit]]
+op = "replace"
+file = "solve.sh"
+find = '''  "$app/components/assistant-ui/elements/thread.aui.tsx"
+'''
+with = '''  "$app/components/assistant-ui/elements/thread.aui.tsx" || echo "evaltrust repair: cosmetic patch skipped"
+'''

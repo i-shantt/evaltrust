@@ -29,7 +29,7 @@ jobs:
       - name: Re-analyse the committed upstream grid
         run: python -m evaltrust.grid "$RUNNER_TEMP/upstream/report/latest.json"
       - name: Re-derive results from committed data
-        run: python scripts/check_results.py
+        run: python scripts/check_results.py --upstream "$RUNNER_TEMP/upstream"
       - name: No secrets in the tree
         run: |
-          if grep -rnI "sk-ant" --exclude-dir=.git .; then echo "key-like string found"; exit 1; fi
+          if grep -rnIE "sk-[a]nt" --exclude-dir=.git .; then echo "key-like string found"; exit 1; fi

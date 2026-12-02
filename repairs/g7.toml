@@ -1,0 +1,7 @@
+problem = "The current langgraph example ships app/api/[..._path]/route.test.ts, written for the example's own proxy route. The overlay replaces route.ts with an in-process stub whose handlers have different signatures, so next build's type check fails on the leftover test file."
+fix = "Delete the example's test for the route the overlay replaced."
+checks_touched = []
+
+[[edit]]
+op = "delete"
+file = "app/api/[..._path]/route.test.ts"

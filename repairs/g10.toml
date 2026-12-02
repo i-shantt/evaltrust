@@ -1,0 +1,7 @@
+problem = "solve.sh runs `assistant-ui add model-selector`. shadcn stops at an interactive prompt (\"The file button.tsx already exists. Would you like to overwrite?\"); with no TTY the prompt is declined and components/assistant-ui/elements/model-selector.aui.tsx is never written, while patch-thread.mjs still imports it, so next build fails with Module not found."
+fix = "Add the same registry item non-interactively, keeping existing files."
+checks_touched = []
+
+[[edit]]
+op = "shell"
+cmd = "npx --yes shadcn@4.23.0 add https://r.assistant-ui.com/model-selector.json --yes < /dev/null && test -f components/assistant-ui/elements/model-selector.aui.tsx"

@@ -1,0 +1,9 @@
+problem = "The overlay's src/server/chat.ts calls createServerFn(...).inputValidator(...). With the @tanstack/react-start version the current with-tanstack example installs, that method does not exist, so every page render throws (\"createServerFn(...).inputValidator is not a function\") and the composer never appears."
+fix = "Use the validator method name the installed TanStack Start provides (.validator)."
+checks_touched = []
+
+[[edit]]
+op = "replace"
+file = "src/server/chat.ts"
+find = ".inputValidator("
+with = ".validator("

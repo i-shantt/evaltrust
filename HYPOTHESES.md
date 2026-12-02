@@ -129,3 +129,29 @@ upstream weights), for n = 1, 2, 3 per side.
 Prediction:
 - D1. The gate's A/A false-alarm rate is <= 5% while the naive rule's is
   above 20% (B3).
+
+## Addendum, 2026-12-02 (written after the gold controls ran, before any judge labels or replays)
+
+Changes to the plan above, and why. Nothing above is edited.
+
+1. **Gold repairs (part A).** The first pass of gold controls showed that
+   several reference solutions no longer build on today's `assistant-ui@latest`
+   templates (details in the README). With a broken gold app most product
+   checks fail on gold and are unusable, so the mutants could not be scored. For
+   each such case a minimal, disclosed repair (`repairs/<case>.toml`, same edit
+   format as the mutants, diff saved with the results) is applied after
+   `solve.sh` and the kill matrix is computed on the repaired gold. The first,
+   unrepaired pass is reported too. Repairs change only what is needed to make
+   the reference app build and run; none was chosen by looking at mutant
+   results, and the mutants were committed before either pass.
+2. **Scoreable mutants (part A).** A mutant enters the kill-rate denominator
+   only if at least one of its pre-registered `expect_fail` checks passes on all
+   gold controls. Others are listed as unscoreable. This is decided from the
+   expectations, not from outcomes.
+3. **Reference labels (part C).** Labels are assigned by Claude subagents (not
+   a human), each given the rubric, an evidence file per item (the commands
+   relevant to that check with their exit codes and output tails, extracted by
+   `evaltrust/judge_eval.py extract`) and a copy of the compact transcript, in a
+   directory that holds no judge output. They are instructed not to open the
+   Harbor job directories. This is weaker than human labels and is disclosed as
+   such.
