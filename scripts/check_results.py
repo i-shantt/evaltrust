@@ -6,6 +6,7 @@ Runs offline (no API keys, no Docker). CI runs it on every push.
   results/killmatrix*.json  <- results/mutation*/<case>/records.jsonl
   results/noise.json        <- results/noise/trials.json
   results/judge.json        <- results/judge/{labels,verdicts-*,items-*,rules,replay}.jsonl
+  results/reverify.json     <- results/reverify/records.jsonl
   results/grid_reanalysis.json <- upstream report/latest.json (needs --upstream)
 
 A result whose inputs are not committed is reported as skipped, not passed.
@@ -115,6 +116,22 @@ def judge_result():
         out.unlink()
 
 
+def reverify_result():
+    rec = RES / "reverify" / "records.jsonl"
+    if not rec.is_file():
+        return None
+    out = RES / ".reverify.json"
+    sys.path.insert(0, str(REPO / "scripts"))
+    import reverify_summary  # noqa: E402
+
+    with redirect_stdout(io.StringIO()):
+        reverify_summary.main([str(rec), "--out", str(out)])
+    try:
+        return json.loads(out.read_text())
+    finally:
+        out.unlink()
+
+
 def grid_result(upstream: Path | None):
     if upstream is None:
         return None
@@ -135,9 +152,11 @@ def main() -> None:
     lines = [
         check("kill matrix", RES / "killmatrix.json", killmatrix_result),
         check("kill matrix with 0008", RES / "killmatrix-with-0008.json", lambda: killmatrix_result("mutation-with-0008")),
+        check("kill matrix with 0009", RES / "killmatrix-with-0009.json", lambda: killmatrix_result("mutation-with-0009")),
         check("kill matrix, unrepaired pass", RES / "killmatrix-published.json", lambda: killmatrix_result("mutation-published")),
         check("noise", RES / "noise.json", noise_result),
         check("judge", RES / "judge.json", judge_result),
+        check("re-verification (exploratory)", RES / "reverify.json", reverify_result),
         check("grid re-analysis", RES / "grid_reanalysis.json", lambda: grid_result(args.upstream)),
     ]
     print("\n".join(lines))

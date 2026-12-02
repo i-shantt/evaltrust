@@ -1,0 +1,7 @@
+--- a/app/toolkit.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/app/toolkit.tsx	2026-12-02 15:46:19.343312001 +0000
+@@ -9,8 +9,4 @@
+-  purchase_stock: {
+-    execute: externalTool(),
+-    render: PurchaseStockToolUI,
+-  },

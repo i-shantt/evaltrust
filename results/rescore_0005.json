@@ -1,0 +1,779 @@
+{
+  "note": "exploratory; replays patch 0005's scoring changes on existing trials",
+  "max_abs_recompute_error": 4.444444444440254e-05,
+  "cells": [
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "n": 5,
+      "mean_reward": 0.65962,
+      "mean_reward_0005": 0.6596096096096096,
+      "trials_changed": 0
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "n": 5,
+      "mean_reward": 0.64442,
+      "mean_reward_0005": 0.6444444444444445,
+      "trials_changed": 0
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "n": 5,
+      "mean_reward": 0.72974,
+      "mean_reward_0005": 0.7297297297297297,
+      "trials_changed": 0
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "n": 5,
+      "mean_reward": 0.62776,
+      "mean_reward_0005": 0.6277777777777778,
+      "trials_changed": 0
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "n": 5,
+      "mean_reward": 0.54448,
+      "mean_reward_0005": 0.5444444444444445,
+      "trials_changed": 0
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "n": 5,
+      "mean_reward": 0.67778,
+      "mean_reward_0005": 0.6777777777777778,
+      "trials_changed": 0
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "n": 5,
+      "mean_reward": 0.54604,
+      "mean_reward_0005": 0.5865047233468286,
+      "trials_changed": 5
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "n": 5,
+      "mean_reward": 0.5282,
+      "mean_reward_0005": 0.5421052631578948,
+      "trials_changed": 5
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "n": 5,
+      "mean_reward": 0.5700000000000001,
+      "mean_reward_0005": 0.6102564102564102,
+      "trials_changed": 5
+    }
+  ],
+  "surface_diffs": [
+    {
+      "case": "g6-mastra",
+      "comparison": "mcp - none",
+      "reward": "reward",
+      "diff": 0.015199999999999991,
+      "ci": [
+        -0.052080000000000015,
+        0.08231999999999995
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "mcp - none",
+      "reward": "reward_0005",
+      "diff": 0.015165165165165084,
+      "ci": [
+        -0.05210210210210209,
+        0.08228228228228218
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - none",
+      "reward": "reward",
+      "diff": 0.08532000000000006,
+      "ci": [
+        0.0037800000000000056,
+        0.16159999999999997
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - none",
+      "reward": "reward_0005",
+      "diff": 0.08528528528528523,
+      "ci": [
+        0.0037537537537537524,
+        0.16156156156156154
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - mcp",
+      "reward": "reward",
+      "diff": 0.07012000000000007,
+      "ci": [
+        -0.01083999999999996,
+        0.14100000000000001
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - mcp",
+      "reward": "reward_0005",
+      "diff": 0.07012012012012014,
+      "ci": [
+        -0.010810810810810811,
+        0.140990990990991
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "mcp - none",
+      "reward": "reward",
+      "diff": 0.08328000000000002,
+      "ci": [
+        0.049940000000000095,
+        0.12215999999999994
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "mcp - none",
+      "reward": "reward_0005",
+      "diff": 0.08333333333333326,
+      "ci": [
+        0.04999999999999993,
+        0.12222222222222212
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - none",
+      "reward": "reward",
+      "diff": 0.13330000000000009,
+      "ci": [
+        0.05555999999999994,
+        0.20551999999999992
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - none",
+      "reward": "reward_0005",
+      "diff": 0.1333333333333333,
+      "ci": [
+        0.05555555555555547,
+        0.2055555555555555
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - mcp",
+      "reward": "reward",
+      "diff": 0.050020000000000064,
+      "ci": [
+        -0.033299999999999996,
+        0.12778
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - mcp",
+      "reward": "reward_0005",
+      "diff": 0.050000000000000044,
+      "ci": [
+        -0.033333333333333326,
+        0.12777777777777777
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "mcp - none",
+      "reward": "reward",
+      "diff": 0.017839999999999967,
+      "ci": [
+        -0.04152,
+        0.06669999999999993
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "mcp - none",
+      "reward": "reward_0005",
+      "diff": 0.044399460188933815,
+      "ci": [
+        -0.017139001349527727,
+        0.09473684210526317
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - none",
+      "reward": "reward",
+      "diff": 0.04180000000000006,
+      "ci": [
+        -0.024359999999999937,
+        0.09795999999999994
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - none",
+      "reward": "reward_0005",
+      "diff": 0.06815114709851544,
+      "ci": [
+        0.00026990553306338594,
+        0.12577597840755733
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - mcp",
+      "reward": "reward",
+      "diff": 0.023960000000000092,
+      "ci": [
+        -0.00873999999999997,
+        0.05665999999999993
+      ],
+      "n": [
+        5,
+        5
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - mcp",
+      "reward": "reward_0005",
+      "diff": 0.023751686909581626,
+      "ci": [
+        -0.009986504723346945,
+        0.0574898785425102
+      ],
+      "n": [
+        5,
+        5
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "trial": "2026-12-02__03-55-27/pb-1__5UFBMvY",
+      "reward": 0.5385,
+      "reward_recomputed": 0.5384615384615384,
+      "reward_0005": 0.5526315789473685,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "trial": "2026-12-02__03-55-27/pb-1__PfBoRWk",
+      "reward": 0.5128,
+      "reward_recomputed": 0.5128205128205128,
+      "reward_0005": 0.5263157894736842,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "trial": "2026-12-02__03-55-27/pb-1__UH5MNY5",
+      "reward": 0.4872,
+      "reward_recomputed": 0.48717948717948717,
+      "reward_0005": 0.5,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "trial": "2026-12-02__03-55-27/pb-1__e4tRwQv",
+      "reward": 0.641,
+      "reward_recomputed": 0.6410256410256411,
+      "reward_0005": 0.6578947368421053,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "trial": "2026-12-02__03-55-27/pb-1__ke2cdVW",
+      "reward": 0.4615,
+      "reward_recomputed": 0.46153846153846156,
+      "reward_0005": 0.47368421052631576,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "trial": "2026-12-02__04-26-08/pb-1__6ikj5bE",
+      "reward": 0.525,
+      "reward_recomputed": 0.525,
+      "reward_0005": 0.5641025641025641,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "trial": "2026-12-02__04-26-08/pb-1__PXU7ZYw",
+      "reward": 0.5385,
+      "reward_recomputed": 0.5384615384615384,
+      "reward_0005": 0.5789473684210527,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "trial": "2026-12-02__04-26-08/pb-1__XqdLxNm",
+      "reward": 0.5641,
+      "reward_recomputed": 0.5641025641025641,
+      "reward_0005": 0.6052631578947368,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "trial": "2026-12-02__04-26-08/pb-1__cG8HCFr",
+      "reward": 0.5385,
+      "reward_recomputed": 0.5384615384615384,
+      "reward_0005": 0.5789473684210527,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "trial": "2026-12-02__04-26-08/pb-1__mYJUjpN",
+      "reward": 0.5641,
+      "reward_recomputed": 0.5641025641025641,
+      "reward_0005": 0.6052631578947368,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "trial": "2026-12-02__04-47-45/pb-1__5JEevNj",
+      "reward": 0.525,
+      "reward_recomputed": 0.525,
+      "reward_0005": 0.5641025641025641,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "trial": "2026-12-02__04-47-45/pb-1__Cqi9JUg",
+      "reward": 0.575,
+      "reward_recomputed": 0.575,
+      "reward_0005": 0.6153846153846154,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "trial": "2026-12-02__04-47-45/pb-1__UaNpxp9",
+      "reward": 0.55,
+      "reward_recomputed": 0.55,
+      "reward_0005": 0.5897435897435898,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "trial": "2026-12-02__04-47-45/pb-1__am9G7Sp",
+      "reward": 0.625,
+      "reward_recomputed": 0.625,
+      "reward_0005": 0.6666666666666666,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "trial": "2026-12-02__04-47-45/pb-1__grUHpSW",
+      "reward": 0.575,
+      "reward_recomputed": 0.575,
+      "reward_0005": 0.6153846153846154,
+      "changes": [
+        "CQ-P-06: N/A (no AssistantCloud in source)",
+        "CQ-G-03: pass (@assistant-ui/ai-sdk + ai)"
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "trial": "2026-12-02__05-08-18/g6-mastra__PzU5Jee",
+      "reward": 0.6944,
+      "reward_recomputed": 0.6944444444444444,
+      "reward_0005": 0.6944444444444444,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "trial": "2026-12-02__05-08-18/g6-mastra__a7SBDeB",
+      "reward": 0.6389,
+      "reward_recomputed": 0.6388888888888888,
+      "reward_0005": 0.6388888888888888,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "trial": "2026-12-02__05-08-18/g6-mastra__mpYgQKM",
+      "reward": 0.7222,
+      "reward_recomputed": 0.7222222222222222,
+      "reward_0005": 0.7222222222222222,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "trial": "2026-12-02__05-08-18/g6-mastra__psHfPUZ",
+      "reward": 0.5833,
+      "reward_recomputed": 0.5833333333333334,
+      "reward_0005": 0.5833333333333334,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "trial": "2026-12-02__05-08-18/g6-mastra__uAfjAw4",
+      "reward": 0.5833,
+      "reward_recomputed": 0.5833333333333334,
+      "reward_0005": 0.5833333333333334,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "trial": "2026-12-02__05-28-11/g6-mastra__6JuzW5e",
+      "reward": 0.5946,
+      "reward_recomputed": 0.5945945945945946,
+      "reward_0005": 0.5945945945945946,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "trial": "2026-12-02__05-28-11/g6-mastra__DCFbL5M",
+      "reward": 0.6389,
+      "reward_recomputed": 0.6388888888888888,
+      "reward_0005": 0.6388888888888888,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "trial": "2026-12-02__05-28-11/g6-mastra__Froj3Ve",
+      "reward": 0.6757,
+      "reward_recomputed": 0.6756756756756757,
+      "reward_0005": 0.6756756756756757,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "trial": "2026-12-02__05-28-11/g6-mastra__ZHhhXKZ",
+      "reward": 0.75,
+      "reward_recomputed": 0.75,
+      "reward_0005": 0.75,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "trial": "2026-12-02__05-28-11/g6-mastra__aRGsP3u",
+      "reward": 0.6389,
+      "reward_recomputed": 0.6388888888888888,
+      "reward_0005": 0.6388888888888888,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "trial": "2026-12-02__05-48-00/g6-mastra__CgxkKHg",
+      "reward": 0.6216,
+      "reward_recomputed": 0.6216216216216216,
+      "reward_0005": 0.6216216216216216,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "trial": "2026-12-02__05-48-00/g6-mastra__H58Y77y",
+      "reward": 0.7838,
+      "reward_recomputed": 0.7837837837837838,
+      "reward_0005": 0.7837837837837838,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "trial": "2026-12-02__05-48-00/g6-mastra__HvpyhHM",
+      "reward": 0.7838,
+      "reward_recomputed": 0.7837837837837838,
+      "reward_0005": 0.7837837837837838,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "trial": "2026-12-02__05-48-00/g6-mastra__UzncXmE",
+      "reward": 0.6757,
+      "reward_recomputed": 0.6756756756756757,
+      "reward_0005": 0.6756756756756757,
+      "changes": []
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "trial": "2026-12-02__05-48-00/g6-mastra__ech2QhR",
+      "reward": 0.7838,
+      "reward_recomputed": 0.7837837837837838,
+      "reward_0005": 0.7837837837837838,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "trial": "2026-12-02__06-06-28/g8-vite__BY3gSA2",
+      "reward": 0.5556,
+      "reward_recomputed": 0.5555555555555556,
+      "reward_0005": 0.5555555555555556,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "trial": "2026-12-02__06-06-28/g8-vite__GhbCcRj",
+      "reward": 0.5556,
+      "reward_recomputed": 0.5555555555555556,
+      "reward_0005": 0.5555555555555556,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "trial": "2026-12-02__06-06-28/g8-vite__QWJRQRy",
+      "reward": 0.5556,
+      "reward_recomputed": 0.5555555555555556,
+      "reward_0005": 0.5555555555555556,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "trial": "2026-12-02__06-06-28/g8-vite__ecVXz8U",
+      "reward": 0.5278,
+      "reward_recomputed": 0.5277777777777778,
+      "reward_0005": 0.5277777777777778,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "trial": "2026-12-02__06-06-28/g8-vite__i3ejagG",
+      "reward": 0.5278,
+      "reward_recomputed": 0.5277777777777778,
+      "reward_0005": 0.5277777777777778,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "trial": "2026-12-02__06-21-48/g8-vite__7dmongn",
+      "reward": 0.6111,
+      "reward_recomputed": 0.6111111111111112,
+      "reward_0005": 0.6111111111111112,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "trial": "2026-12-02__06-21-48/g8-vite__N3ardD5",
+      "reward": 0.6111,
+      "reward_recomputed": 0.6111111111111112,
+      "reward_0005": 0.6111111111111112,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "trial": "2026-12-02__06-21-48/g8-vite__Ps3M49k",
+      "reward": 0.5833,
+      "reward_recomputed": 0.5833333333333334,
+      "reward_0005": 0.5833333333333334,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "trial": "2026-12-02__06-21-48/g8-vite__YqpiaHf",
+      "reward": 0.6389,
+      "reward_recomputed": 0.6388888888888888,
+      "reward_0005": 0.6388888888888888,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "trial": "2026-12-02__06-21-48/g8-vite__gmPFzkj",
+      "reward": 0.6944,
+      "reward_recomputed": 0.6944444444444444,
+      "reward_0005": 0.6944444444444444,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "trial": "2026-12-02__06-36-51/g8-vite__26gp8xi",
+      "reward": 0.5556,
+      "reward_recomputed": 0.5555555555555556,
+      "reward_0005": 0.5555555555555556,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "trial": "2026-12-02__06-36-51/g8-vite__7YjE7QE",
+      "reward": 0.6111,
+      "reward_recomputed": 0.6111111111111112,
+      "reward_0005": 0.6111111111111112,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "trial": "2026-12-02__06-36-51/g8-vite__LasvCRv",
+      "reward": 0.6944,
+      "reward_recomputed": 0.6944444444444444,
+      "reward_0005": 0.6944444444444444,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "trial": "2026-12-02__06-36-51/g8-vite__cDSyda4",
+      "reward": 0.7778,
+      "reward_recomputed": 0.7777777777777778,
+      "reward_0005": 0.7777777777777778,
+      "changes": []
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "trial": "2026-12-02__06-36-51/g8-vite__xaZ4iGv",
+      "reward": 0.75,
+      "reward_recomputed": 0.75,
+      "reward_0005": 0.75,
+      "changes": []
+    }
+  ]
+}

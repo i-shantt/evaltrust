@@ -1,0 +1,882 @@
+{
+  "note": "exploratory; designed after seeing the part-B failures",
+  "trials": 45,
+  "errors": [],
+  "rerun_reproducibility": {
+    "product_check_outcomes_identical": 923,
+    "total": 930,
+    "rate": 0.9924731182795699,
+    "ci": [
+      0.984545273841583,
+      0.9963492788127557
+    ],
+    "differing_checks": {
+      "AR-01": 1,
+      "AR-02": 1,
+      "AR-03": 1,
+      "AR-04": 1,
+      "BR-03": 1,
+      "BR-04": 1,
+      "BR-05": 1
+    },
+    "max_abs_product_reward_diff": 0.25
+  },
+  "patched_minus_published": {
+    "mean": 0.18970654189952438,
+    "ci": [
+      0.16978252206322383,
+      0.2080681356119953
+    ],
+    "trials_changed": 44
+  },
+  "patched_minus_original_on_reproduced_trials": {
+    "n": 43,
+    "mean": 0.19835557175667337,
+    "ci": [
+      0.18190171398213015,
+      0.21382174840314377
+    ]
+  },
+  "not_reproduced": [
+    "2026-12-02__03-55-27/pb-1__UH5MNY5",
+    "2026-12-02__05-28-11/g6-mastra__Froj3Ve"
+  ],
+  "pooled_within_cell_sd": {
+    "reward_original": 0.05815327161905854,
+    "reward_original_reproduced_only": 0.05924040006617106,
+    "reward_published_rerun": 0.07425340520765263,
+    "reward_published_rerun_reproduced_only": 0.05924052701487047,
+    "reward_patched": 0.07189479537421854,
+    "reward_patched_reproduced_only": 0.027587642794522183
+  },
+  "check_flips": {
+    "BR-01": {
+      "fail->pass": 31
+    },
+    "BR-02": {
+      "fail->pass": 31
+    },
+    "BR-03": {
+      "fail->pass": 43
+    },
+    "BR-04": {
+      "fail->pass": 43
+    },
+    "BR-05": {
+      "fail->pass": 1
+    },
+    "CQ-G-03": {
+      "fail->pass": 10
+    },
+    "CQ-P-06": {
+      "fail->skipped": 15
+    }
+  },
+  "cells": [
+    {
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "n": 5,
+      "reward_original": 0.65962,
+      "reward_published_rerun": 0.692042042042042,
+      "reward_patched": 0.8463963963963964,
+      "patched_minus_published": 0.1543543543543544
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "none",
+      "n": 5,
+      "reward_original": 0.64442,
+      "reward_published_rerun": 0.6444444444444445,
+      "reward_patched": 0.8222222222222223,
+      "patched_minus_published": 0.1777777777777778
+    },
+    {
+      "case": "g6-mastra",
+      "surface": "skills",
+      "n": 5,
+      "reward_original": 0.72974,
+      "reward_published_rerun": 0.7297297297297297,
+      "reward_patched": 0.8810810810810811,
+      "patched_minus_published": 0.15135135135135136
+    },
+    {
+      "case": "g8-vite",
+      "surface": "mcp",
+      "n": 5,
+      "reward_original": 0.62776,
+      "reward_published_rerun": 0.6277777777777778,
+      "reward_patched": 0.8388888888888889,
+      "patched_minus_published": 0.21111111111111117
+    },
+    {
+      "case": "g8-vite",
+      "surface": "none",
+      "n": 5,
+      "reward_original": 0.54448,
+      "reward_published_rerun": 0.5444444444444445,
+      "reward_patched": 0.7666666666666667,
+      "patched_minus_published": 0.22222222222222224
+    },
+    {
+      "case": "g8-vite",
+      "surface": "skills",
+      "n": 5,
+      "reward_original": 0.67778,
+      "reward_published_rerun": 0.6777777777777778,
+      "reward_patched": 0.8333333333333334,
+      "patched_minus_published": 0.15555555555555556
+    },
+    {
+      "case": "pb-1",
+      "surface": "mcp",
+      "n": 5,
+      "reward_original": 0.54604,
+      "reward_published_rerun": 0.546025641025641,
+      "reward_patched": 0.7959514170040486,
+      "patched_minus_published": 0.24992577597840757
+    },
+    {
+      "case": "pb-1",
+      "surface": "none",
+      "n": 5,
+      "reward_original": 0.5282,
+      "reward_published_rerun": 0.4871794871794872,
+      "reward_patched": 0.6473684210526316,
+      "patched_minus_published": 0.16018893387314442
+    },
+    {
+      "case": "pb-1",
+      "surface": "skills",
+      "n": 5,
+      "reward_original": 0.5700000000000001,
+      "reward_published_rerun": 0.5700000000000001,
+      "reward_patched": 0.7948717948717949,
+      "patched_minus_published": 0.22487179487179487
+    }
+  ],
+  "surface_diffs": [
+    {
+      "case": "g6-mastra",
+      "comparison": "mcp - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.04759759759759752,
+      "ci": [
+        -0.04219219219219217,
+        0.14384384384384385
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "mcp - none",
+      "reward": "reward_patched",
+      "diff": 0.024174174174174112,
+      "ci": [
+        -0.002702702702702564,
+        0.04624624624624629
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.08528528528528523,
+      "ci": [
+        0.0037537537537537524,
+        0.16156156156156154
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - none",
+      "reward": "reward_patched",
+      "diff": 0.058858858858858776,
+      "ci": [
+        0.031081081081081097,
+        0.08078078078078077
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - mcp",
+      "reward": "reward_published_rerun",
+      "diff": 0.03768768768768771,
+      "ci": [
+        -0.06696696696696691,
+        0.13153153153153152
+      ]
+    },
+    {
+      "case": "g6-mastra",
+      "comparison": "skills - mcp",
+      "reward": "reward_patched",
+      "diff": 0.034684684684684663,
+      "ci": [
+        0.008408408408408397,
+        0.06021021021021011
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "mcp - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.08333333333333326,
+      "ci": [
+        0.04999999999999993,
+        0.12222222222222212
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "mcp - none",
+      "reward": "reward_patched",
+      "diff": 0.07222222222222219,
+      "ci": [
+        0.050000000000000044,
+        0.09444444444444444
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.1333333333333333,
+      "ci": [
+        0.05555555555555547,
+        0.2055555555555555
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - none",
+      "reward": "reward_patched",
+      "diff": 0.06666666666666665,
+      "ci": [
+        0.0277777777777779,
+        0.09999999999999998
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - mcp",
+      "reward": "reward_published_rerun",
+      "diff": 0.050000000000000044,
+      "ci": [
+        -0.033333333333333326,
+        0.12777777777777777
+      ]
+    },
+    {
+      "case": "g8-vite",
+      "comparison": "skills - mcp",
+      "reward": "reward_patched",
+      "diff": -0.005555555555555536,
+      "ci": [
+        -0.0444444444444444,
+        0.033333333333333215
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "mcp - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.05884615384615377,
+      "ci": [
+        -0.0361538461538462,
+        0.17166666666666663
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "mcp - none",
+      "reward": "reward_patched",
+      "diff": 0.148582995951417,
+      "ci": [
+        0.0368421052631579,
+        0.3315789473684211
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - none",
+      "reward": "reward_published_rerun",
+      "diff": 0.08282051282051284,
+      "ci": [
+        -0.014615384615384586,
+        0.19551282051282048
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - none",
+      "reward": "reward_patched",
+      "diff": 0.14750337381916334,
+      "ci": [
+        0.03211875843454792,
+        0.33171390013495283
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - mcp",
+      "reward": "reward_published_rerun",
+      "diff": 0.023974358974359067,
+      "ci": [
+        -0.008717948717948731,
+        0.05666666666666664
+      ]
+    },
+    {
+      "case": "pb-1",
+      "comparison": "skills - mcp",
+      "reward": "reward_patched",
+      "diff": -0.0010796221322536548,
+      "ci": [
+        -0.025910931174089047,
+        0.023751686909581626
+      ]
+    }
+  ],
+  "per_trial": [
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__5UFBMvY",
+      "case": "pb-1",
+      "surface": "none",
+      "reward_original": 0.5385,
+      "reward_published_rerun": 0.5384615384615384,
+      "reward_patched": 0.7631578947368421,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8387096774193549,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__PfBoRWk",
+      "case": "pb-1",
+      "surface": "none",
+      "reward_original": 0.5128,
+      "reward_published_rerun": 0.5128205128205128,
+      "reward_patched": 0.7368421052631579,
+      "product_original": 0.53125,
+      "product_published_rerun": 0.53125,
+      "product_patched": 0.8064516129032258,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__UH5MNY5",
+      "case": "pb-1",
+      "surface": "none",
+      "reward_original": 0.4872,
+      "reward_published_rerun": 0.28205128205128205,
+      "reward_patched": 0.2894736842105263,
+      "product_original": 0.53125,
+      "product_published_rerun": 0.28125,
+      "product_patched": 0.2903225806451613,
+      "reproduced": false
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__e4tRwQv",
+      "case": "pb-1",
+      "surface": "none",
+      "reward_original": 0.641,
+      "reward_published_rerun": 0.6410256410256411,
+      "reward_patched": 0.7631578947368421,
+      "product_original": 0.65625,
+      "product_published_rerun": 0.65625,
+      "product_patched": 0.8064516129032258,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__03-55-27/pb-1__ke2cdVW",
+      "case": "pb-1",
+      "surface": "none",
+      "reward_original": 0.4615,
+      "reward_published_rerun": 0.46153846153846156,
+      "reward_patched": 0.6842105263157895,
+      "product_original": 0.46875,
+      "product_published_rerun": 0.46875,
+      "product_patched": 0.7419354838709677,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__6ikj5bE",
+      "case": "pb-1",
+      "surface": "mcp",
+      "reward_original": 0.525,
+      "reward_published_rerun": 0.525,
+      "reward_patched": 0.7692307692307693,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__PXU7ZYw",
+      "case": "pb-1",
+      "surface": "mcp",
+      "reward_original": 0.5385,
+      "reward_published_rerun": 0.5384615384615384,
+      "reward_patched": 0.7894736842105263,
+      "product_original": 0.53125,
+      "product_published_rerun": 0.53125,
+      "product_patched": 0.8387096774193549,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__XqdLxNm",
+      "case": "pb-1",
+      "surface": "mcp",
+      "reward_original": 0.5641,
+      "reward_published_rerun": 0.5641025641025641,
+      "reward_patched": 0.8157894736842105,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__cG8HCFr",
+      "case": "pb-1",
+      "surface": "mcp",
+      "reward_original": 0.5385,
+      "reward_published_rerun": 0.5384615384615384,
+      "reward_patched": 0.7894736842105263,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-26-08/pb-1__mYJUjpN",
+      "case": "pb-1",
+      "surface": "mcp",
+      "reward_original": 0.5641,
+      "reward_published_rerun": 0.5641025641025641,
+      "reward_patched": 0.8157894736842105,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__5JEevNj",
+      "case": "pb-1",
+      "surface": "skills",
+      "reward_original": 0.525,
+      "reward_published_rerun": 0.525,
+      "reward_patched": 0.7692307692307693,
+      "product_original": 0.53125,
+      "product_published_rerun": 0.53125,
+      "product_patched": 0.8387096774193549,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__Cqi9JUg",
+      "case": "pb-1",
+      "surface": "skills",
+      "reward_original": 0.575,
+      "reward_published_rerun": 0.575,
+      "reward_patched": 0.8205128205128205,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__UaNpxp9",
+      "case": "pb-1",
+      "surface": "skills",
+      "reward_original": 0.55,
+      "reward_published_rerun": 0.55,
+      "reward_patched": 0.7948717948717948,
+      "product_original": 0.53125,
+      "product_published_rerun": 0.53125,
+      "product_patched": 0.8387096774193549,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__am9G7Sp",
+      "case": "pb-1",
+      "surface": "skills",
+      "reward_original": 0.625,
+      "reward_published_rerun": 0.625,
+      "reward_patched": 0.7692307692307693,
+      "product_original": 0.65625,
+      "product_published_rerun": 0.65625,
+      "product_patched": 0.8387096774193549,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__04-47-45/pb-1__grUHpSW",
+      "case": "pb-1",
+      "surface": "skills",
+      "reward_original": 0.575,
+      "reward_published_rerun": 0.575,
+      "reward_patched": 0.8205128205128205,
+      "product_original": 0.5625,
+      "product_published_rerun": 0.5625,
+      "product_patched": 0.8709677419354839,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__PzU5Jee",
+      "case": "g6-mastra",
+      "surface": "none",
+      "reward_original": 0.6944,
+      "reward_published_rerun": 0.6944444444444444,
+      "reward_patched": 0.8055555555555556,
+      "product_original": 0.7586206896551724,
+      "product_published_rerun": 0.7586206896551724,
+      "product_patched": 0.896551724137931,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__a7SBDeB",
+      "case": "g6-mastra",
+      "surface": "none",
+      "reward_original": 0.6389,
+      "reward_published_rerun": 0.6388888888888888,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__mpYgQKM",
+      "case": "g6-mastra",
+      "surface": "none",
+      "reward_original": 0.7222,
+      "reward_published_rerun": 0.7222222222222222,
+      "reward_patched": 0.8333333333333334,
+      "product_original": 0.7586206896551724,
+      "product_published_rerun": 0.7586206896551724,
+      "product_patched": 0.896551724137931,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__psHfPUZ",
+      "case": "g6-mastra",
+      "surface": "none",
+      "reward_original": 0.5833,
+      "reward_published_rerun": 0.5833333333333334,
+      "reward_patched": 0.8055555555555556,
+      "product_original": 0.6206896551724138,
+      "product_published_rerun": 0.6206896551724138,
+      "product_patched": 0.896551724137931,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-08-18/g6-mastra__uAfjAw4",
+      "case": "g6-mastra",
+      "surface": "none",
+      "reward_original": 0.5833,
+      "reward_published_rerun": 0.5833333333333334,
+      "reward_patched": 0.8055555555555556,
+      "product_original": 0.6206896551724138,
+      "product_published_rerun": 0.6206896551724138,
+      "product_patched": 0.896551724137931,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__6JuzW5e",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "reward_original": 0.5946,
+      "reward_published_rerun": 0.5945945945945946,
+      "reward_patched": 0.8108108108108109,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__DCFbL5M",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "reward_original": 0.6389,
+      "reward_published_rerun": 0.6388888888888888,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__Froj3Ve",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "reward_original": 0.6757,
+      "reward_published_rerun": 0.8378378378378378,
+      "reward_patched": 0.8378378378378378,
+      "product_original": 0.7586206896551724,
+      "product_published_rerun": 0.9655172413793104,
+      "product_patched": 0.9655172413793104,
+      "reproduced": false
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__ZHhhXKZ",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "reward_original": 0.75,
+      "reward_published_rerun": 0.75,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-28-11/g6-mastra__aRGsP3u",
+      "case": "g6-mastra",
+      "surface": "mcp",
+      "reward_original": 0.6389,
+      "reward_published_rerun": 0.6388888888888888,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__CgxkKHg",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "reward_original": 0.6216,
+      "reward_published_rerun": 0.6216216216216216,
+      "reward_patched": 0.8378378378378378,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__H58Y77y",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "reward_original": 0.7838,
+      "reward_published_rerun": 0.7837837837837838,
+      "reward_patched": 0.8918918918918919,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__HvpyhHM",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "reward_original": 0.7838,
+      "reward_published_rerun": 0.7837837837837838,
+      "reward_patched": 0.8918918918918919,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__UzncXmE",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "reward_original": 0.6757,
+      "reward_published_rerun": 0.6756756756756757,
+      "reward_patched": 0.8918918918918919,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__05-48-00/g6-mastra__ech2QhR",
+      "case": "g6-mastra",
+      "surface": "skills",
+      "reward_original": 0.7838,
+      "reward_published_rerun": 0.7837837837837838,
+      "reward_patched": 0.8918918918918919,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__BY3gSA2",
+      "case": "g8-vite",
+      "surface": "none",
+      "reward_original": 0.5556,
+      "reward_published_rerun": 0.5555555555555556,
+      "reward_patched": 0.7777777777777778,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.8620689655172413,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__GhbCcRj",
+      "case": "g8-vite",
+      "surface": "none",
+      "reward_original": 0.5556,
+      "reward_published_rerun": 0.5555555555555556,
+      "reward_patched": 0.7777777777777778,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.8620689655172413,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__QWJRQRy",
+      "case": "g8-vite",
+      "surface": "none",
+      "reward_original": 0.5556,
+      "reward_published_rerun": 0.5555555555555556,
+      "reward_patched": 0.7777777777777778,
+      "product_original": 0.5517241379310345,
+      "product_published_rerun": 0.5517241379310345,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__ecVXz8U",
+      "case": "g8-vite",
+      "surface": "none",
+      "reward_original": 0.5278,
+      "reward_published_rerun": 0.5277777777777778,
+      "reward_patched": 0.75,
+      "product_original": 0.5517241379310345,
+      "product_published_rerun": 0.5517241379310345,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-06-28/g8-vite__i3ejagG",
+      "case": "g8-vite",
+      "surface": "none",
+      "reward_original": 0.5278,
+      "reward_published_rerun": 0.5277777777777778,
+      "reward_patched": 0.75,
+      "product_original": 0.5517241379310345,
+      "product_published_rerun": 0.5517241379310345,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__7dmongn",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "reward_original": 0.6111,
+      "reward_published_rerun": 0.6111111111111112,
+      "reward_patched": 0.8333333333333334,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.8620689655172413,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__N3ardD5",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "reward_original": 0.6111,
+      "reward_published_rerun": 0.6111111111111112,
+      "reward_patched": 0.8333333333333334,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.8620689655172413,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__Ps3M49k",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "reward_original": 0.5833,
+      "reward_published_rerun": 0.5833333333333334,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__YqpiaHf",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "reward_original": 0.6389,
+      "reward_published_rerun": 0.6388888888888888,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.6551724137931034,
+      "product_published_rerun": 0.6551724137931034,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-21-48/g8-vite__gmPFzkj",
+      "case": "g8-vite",
+      "surface": "mcp",
+      "reward_original": 0.6944,
+      "reward_published_rerun": 0.6944444444444444,
+      "reward_patched": 0.8055555555555556,
+      "product_original": 0.6896551724137931,
+      "product_published_rerun": 0.6896551724137931,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__26gp8xi",
+      "case": "g8-vite",
+      "surface": "skills",
+      "reward_original": 0.5556,
+      "reward_published_rerun": 0.5555555555555556,
+      "reward_patched": 0.7777777777777778,
+      "product_original": 0.5517241379310345,
+      "product_published_rerun": 0.5517241379310345,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__7YjE7QE",
+      "case": "g8-vite",
+      "surface": "skills",
+      "reward_original": 0.6111,
+      "reward_published_rerun": 0.6111111111111112,
+      "reward_patched": 0.8333333333333334,
+      "product_original": 0.5862068965517241,
+      "product_published_rerun": 0.5862068965517241,
+      "product_patched": 0.8620689655172413,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__LasvCRv",
+      "case": "g8-vite",
+      "surface": "skills",
+      "reward_original": 0.6944,
+      "reward_published_rerun": 0.6944444444444444,
+      "reward_patched": 0.8055555555555556,
+      "product_original": 0.6896551724137931,
+      "product_published_rerun": 0.6896551724137931,
+      "product_patched": 0.8275862068965517,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__cDSyda4",
+      "case": "g8-vite",
+      "surface": "skills",
+      "reward_original": 0.7778,
+      "reward_published_rerun": 0.7777777777777778,
+      "reward_patched": 0.8888888888888888,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    },
+    {
+      "trial": "2026-12-02__06-36-51/g8-vite__xaZ4iGv",
+      "case": "g8-vite",
+      "surface": "skills",
+      "reward_original": 0.75,
+      "reward_published_rerun": 0.75,
+      "reward_patched": 0.8611111111111112,
+      "product_original": 0.7931034482758621,
+      "product_published_rerun": 0.7931034482758621,
+      "product_patched": 0.9310344827586207,
+      "reproduced": true
+    }
+  ]
+}

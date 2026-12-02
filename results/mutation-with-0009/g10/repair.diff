@@ -1,0 +1,11 @@
+summary (diff too long to store):
+/workspace/gold-app/components/assistant-ui/elements/model-selector.aui.tsx: +140 -0
+/workspace/gold-app/components/assistant-ui/elements/model-selector.tsx: +501 -0
+/workspace/gold-app/components/assistant-ui/utils/model-selection.ts: +269 -0
+/workspace/gold-app/components/ui/button.tsx: +9 -9
+/workspace/gold-app/components/ui/command.tsx: +196 -0
+/workspace/gold-app/components/ui/dialog.tsx: +33 -29
+/workspace/gold-app/components/ui/input-group.tsx: +158 -0
+/workspace/gold-app/components/ui/input.tsx: +7 -7
+/workspace/gold-app/components/ui/popover.tsx: +89 -0
+/workspace/gold-app/components/ui/textarea.tsx: +6 -6

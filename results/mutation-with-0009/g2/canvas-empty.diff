@@ -1,0 +1,5 @@
+--- a/app/artifact-surface.tsx	2026-12-02 15:17:50.000000000 +0000
++++ b/app/artifact-surface.tsx	2026-12-02 15:18:42.755947012 +0000
+@@ -339,7 +339,7 @@
+-              srcDoc={state.code}
++              srcDoc={""}

@@ -1,0 +1,9 @@
+--- a/app/page.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/app/page.tsx	2026-12-02 15:24:21.188045002 +0000
+@@ -9,6 +9,7 @@
++import { useForm } from "react-hook-form";
+@@ -80,6 +81,7 @@
++  const localForm = useForm({ defaultValues: form.getValues() });
+@@ -115,7 +117,7 @@
+-              <Form {...form}>
++              <Form {...localForm}>
