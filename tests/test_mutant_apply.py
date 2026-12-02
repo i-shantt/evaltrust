@@ -39,3 +39,13 @@ def test_regex_write_delete_json(tmp_path):
 def test_path_escape_rejected(tmp_path):
     with pytest.raises(ma.NotApplicable):
         ma.apply_mutant({"edit": [{"op": "write", "file": "../evil", "text": ""}]}, tmp_path)
+
+
+def test_bracketed_route_paths_are_literal(tmp_path):
+    from evaltrust.mutant_apply import apply_mutant
+
+    route = tmp_path / "app" / "api" / "[..._path]"
+    route.mkdir(parents=True)
+    (route / "route.test.ts").write_text("x")
+    apply_mutant({"edit": [{"op": "delete", "file": "app/api/[..._path]/route.test.ts"}]}, tmp_path)
+    assert not (route / "route.test.ts").exists()

@@ -220,5 +220,485 @@
       "more_failures": 1,
       "sign_test_p": 0.0703125
     }
-  ]
+  ],
+  "family_decomposition": [
+    {
+      "harness": "codex",
+      "comparison": "skills - none",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": -3.3636363636363638,
+      "ci_low": -5.181818181818182,
+      "ci_high": -1.5454545454545454
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - none",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": -0.6363636363636364,
+      "ci_low": -1.0,
+      "ci_high": -0.2727272727272727
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - none",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": -2.5454545454545454,
+      "ci_low": -3.909090909090909,
+      "ci_high": -1.2727272727272727
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - none",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": 0.18181818181818182,
+      "ci_low": -0.7272727272727273,
+      "ci_high": 1.0909090909090908
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - mcp",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": -3.3636363636363638,
+      "ci_low": -5.090909090909091,
+      "ci_high": -1.6363636363636365
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - mcp",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": -0.6363636363636364,
+      "ci_low": -1.0,
+      "ci_high": -0.2727272727272727
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - mcp",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": -3.1818181818181817,
+      "ci_low": -4.454545454545454,
+      "ci_high": -1.8181818181818181
+    },
+    {
+      "harness": "codex",
+      "comparison": "skills - mcp",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": -1.0909090909090908,
+      "ci_low": -2.6363636363636362,
+      "ci_high": 0.2727272727272727
+    },
+    {
+      "harness": "codex",
+      "comparison": "mcp - none",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": 0.0,
+      "ci_low": -0.6363636363636364,
+      "ci_high": 0.7272727272727273
+    },
+    {
+      "harness": "codex",
+      "comparison": "mcp - none",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    },
+    {
+      "harness": "codex",
+      "comparison": "mcp - none",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": 0.6363636363636364,
+      "ci_low": 0.0,
+      "ci_high": 1.6363636363636365
+    },
+    {
+      "harness": "codex",
+      "comparison": "mcp - none",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": 1.2727272727272727,
+      "ci_low": 0.45454545454545453,
+      "ci_high": 2.272727272727273
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - none",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": 0.2727272727272727,
+      "ci_low": 0.0,
+      "ci_high": 0.5454545454545454
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - none",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": -0.18181818181818182,
+      "ci_low": -0.9090909090909091,
+      "ci_high": 0.45454545454545453
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - none",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": -0.9090909090909091,
+      "ci_low": -2.6363636363636362,
+      "ci_high": 1.0
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - none",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": -2.1818181818181817,
+      "ci_low": -3.090909090909091,
+      "ci_high": -1.2727272727272727
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - mcp",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": 0.36363636363636365,
+      "ci_low": 0.09090909090909091,
+      "ci_high": 0.6363636363636364
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - mcp",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": 0.09090909090909091,
+      "ci_low": 0.0,
+      "ci_high": 0.2727272727272727
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - mcp",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": -1.6363636363636365,
+      "ci_low": -3.0,
+      "ci_high": -0.45454545454545453
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "skills - mcp",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": -0.9090909090909091,
+      "ci_low": -1.6363636363636365,
+      "ci_high": -0.09090909090909091
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "mcp - none",
+      "family": "CQ",
+      "n_cases": 11,
+      "mean_diff_failed": -0.09090909090909091,
+      "ci_low": -0.2727272727272727,
+      "ci_high": 0.0
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "mcp - none",
+      "family": "AR",
+      "n_cases": 11,
+      "mean_diff_failed": -0.2727272727272727,
+      "ci_low": -0.9090909090909091,
+      "ci_high": 0.18181818181818182
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "mcp - none",
+      "family": "BR",
+      "n_cases": 11,
+      "mean_diff_failed": 0.7272727272727273,
+      "ci_low": -1.1818181818181819,
+      "ci_high": 2.6363636363636362
+    },
+    {
+      "harness": "cursor-cli",
+      "comparison": "mcp - none",
+      "family": "WF",
+      "n_cases": 11,
+      "mean_diff_failed": -1.2727272727272727,
+      "ci_low": -2.3636363636363638,
+      "ci_high": -0.2727272727272727
+    }
+  ],
+  "exploratory_composer_locator": {
+    "runs": 68,
+    "composer_other_label": 26,
+    "by_harness_surface": {
+      "claude-code/mcp": {
+        "other": 1
+      },
+      "claude-code/none": {
+        "no_browser_check_failed": 1
+      },
+      "codex/mcp": {
+        "composer_other_label": 10,
+        "app_not_running": 1
+      },
+      "codex/none": {
+        "composer_other_label": 8,
+        "other": 1,
+        "no_browser_check_failed": 1,
+        "app_not_running": 1
+      },
+      "codex/skills": {
+        "composer_other_label": 3,
+        "other": 4,
+        "no_composer": 1,
+        "no_browser_check_failed": 3
+      },
+      "cursor-cli/mcp": {
+        "other": 8,
+        "composer_other_label": 3
+      },
+      "cursor-cli/none": {
+        "other": 6,
+        "composer_other_label": 2,
+        "no_browser_check_failed": 2,
+        "app_not_running": 1
+      },
+      "cursor-cli/skills": {
+        "other": 7,
+        "no_browser_check_failed": 3,
+        "app_not_running": 1
+      }
+    },
+    "examples": [
+      {
+        "case": "g1",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Fieldnotes"
+        ]
+      },
+      {
+        "case": "g1",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Ask Orbit anything..."
+        ]
+      },
+      {
+        "case": "g3",
+        "harness": "cursor-cli",
+        "surface": "mcp",
+        "textboxes": [
+          "Ask me to fill in the signup form...",
+          "First name",
+          "Email"
+        ]
+      },
+      {
+        "case": "g5",
+        "harness": "cursor-cli",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Eve..."
+        ]
+      },
+      {
+        "case": "g10",
+        "harness": "cursor-cli",
+        "surface": "mcp",
+        "textboxes": []
+      },
+      {
+        "case": "g3",
+        "harness": "cursor-cli",
+        "surface": "none",
+        "textboxes": [
+          "First name",
+          "Email",
+          "Ask the assistant to fill in the form..."
+        ]
+      },
+      {
+        "case": "g2",
+        "harness": "cursor-cli",
+        "surface": "none",
+        "textboxes": [
+          "Ask for a visualization, diagram, or layout..."
+        ]
+      },
+      {
+        "case": "g11",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Search conversations",
+          "Ask anything, or describe what you want to make..."
+        ]
+      },
+      {
+        "case": "g3",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "First name Required",
+          "Email address Required",
+          "Tell me your details\u2026"
+        ]
+      },
+      {
+        "case": "g4",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Ask anything about your connected tools..."
+        ]
+      },
+      {
+        "case": "g6",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Message Luma\u2026"
+        ]
+      },
+      {
+        "case": "g7",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Try \u201cBuy 10 shares of AAPL\u201d"
+        ]
+      },
+      {
+        "case": "g8",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Ask anything..."
+        ]
+      },
+      {
+        "case": "g10",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Orbit..."
+        ]
+      },
+      {
+        "case": "g11",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Claude..."
+        ]
+      },
+      {
+        "case": "g3",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "First name",
+          "Email address",
+          "Message the assistant"
+        ]
+      },
+      {
+        "case": "g4",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Ask anything about your workspace..."
+        ]
+      },
+      {
+        "case": "g5",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Eve"
+        ]
+      },
+      {
+        "case": "g6",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Ask Relay anything..."
+        ]
+      },
+      {
+        "case": "g7",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Ask about a stock or prepare a trade\u2026"
+        ]
+      },
+      {
+        "case": "g8",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Message Arc"
+        ]
+      },
+      {
+        "case": "g2",
+        "harness": "codex",
+        "surface": "mcp",
+        "textboxes": [
+          "Ask the agent to change the canvas\u2026"
+        ]
+      },
+      {
+        "case": "g8",
+        "harness": "codex",
+        "surface": "skills",
+        "textboxes": [
+          "Ask Orbit anything\u2026"
+        ]
+      },
+      {
+        "case": "g2",
+        "harness": "codex",
+        "surface": "none",
+        "textboxes": [
+          "Ask Nova to change the canvas..."
+        ]
+      },
+      {
+        "case": "g2",
+        "harness": "codex",
+        "surface": "skills",
+        "textboxes": [
+          "Ask me to build something\u2026"
+        ]
+      },
+      {
+        "case": "g3",
+        "harness": "codex",
+        "surface": "skills",
+        "textboxes": [
+          "First name",
+          "Email address",
+          "Tell Mori what to fill in\u2026"
+        ]
+      }
+    ]
+  }
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -105,6 +106,57 @@ def failed_check_decomposition(runs: list[dict], *, reps: int = 10_000, seed: in
     return rows
 
 
+def family_decomposition(runs: list[dict], *, reps: int = 10_000, seed: int = 0) -> list[dict]:
+    """Exploratory. Paired surface differences in failed-check counts per check
+    family (CQ, AR, BR, WF)."""
+    per: dict[tuple[str, str], dict[str, dict[str, int]]] = defaultdict(dict)
+    for r in runs:
+        failed = set(r.get("failed") or [])
+        per[(r["harness"], r["surface"])][r["caseId"]] = {
+            fam: sum(1 for c in failed if c.startswith(fam + "-")) for fam in ("CQ", "AR", "BR", "WF")
+        }
+    rows = []
+    for harness in sorted({h for h, _ in per}):
+        for a, b in PAIRS:
+            common = sorted(set(per.get((harness, a), {})) & set(per.get((harness, b), {})), key=_case_key)
+            if len(common) < 3:
+                continue
+            for fam in ("CQ", "AR", "BR", "WF"):
+                xa = [per[(harness, a)][c][fam] for c in common]
+                xb = [per[(harness, b)][c][fam] for c in common]
+                ci = paired_bootstrap(xa, xb, reps=reps, seed=seed)
+                rows.append({"harness": harness, "comparison": f"{b} - {a}", "family": fam, "n_cases": len(common),
+                             "mean_diff_failed": ci.estimate, "ci_low": ci.low, "ci_high": ci.high})
+    return rows
+
+
+def composer_locator_buckets(runs: list[dict]) -> dict:
+    """Exploratory. For each run, bucket the first failing browser check by its
+    Playwright notes (see evaltrust.failures): did the verifier fail to find a
+    composer that the page snapshot shows under a different label?"""
+    from .failures import classify_note
+
+    counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    examples = []
+    for r in runs:
+        det = {f["id"]: (f.get("notes") or "") for f in r.get("failedDetail") or []}
+        brs = sorted(k for k in det if k.startswith("BR-"))
+        bucket = classify_note(det[brs[0]]) if brs else "no_browser_check_failed"
+        counts[f"{r['harness']}/{r['surface']}"][bucket] += 1
+        if bucket == "composer_other_label":
+            snap = det[brs[0]].split("Aria snapshot:", 1)[1]
+            names = re.findall(r'textbox "([^"]*)"', snap)
+            examples.append({"case": r["caseId"], "harness": r["harness"], "surface": r["surface"], "textboxes": names})
+    total = sum(sum(v.values()) for v in counts.values())
+    other = sum(v.get("composer_other_label", 0) for v in counts.values())
+    return {
+        "runs": total,
+        "composer_other_label": other,
+        "by_harness_surface": {k: dict(v) for k, v in sorted(counts.items())},
+        "examples": examples,
+    }
+
+
 def _case_key(cid: str) -> int:
     digits = "".join(ch for ch in cid if ch.isdigit())
     return int(digits) if digits else 0
@@ -122,6 +174,8 @@ def main(argv: list[str] | None = None) -> None:
         "n_runs": len(runs),
         "paired_surface_diffs": paired_surface_diffs(runs),
         "failed_check_decomposition": failed_check_decomposition(runs),
+        "family_decomposition": family_decomposition(runs),
+        "exploratory_composer_locator": composer_locator_buckets(runs),
     }
     text = json.dumps(result, indent=2)
     if args.out:

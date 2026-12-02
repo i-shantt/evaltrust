@@ -1,0 +1,9 @@
+problem = "The overlay's app/api/mcp-client.ts declares getMcpClient(): Promise<MCPClient>. With the @ai-sdk/mcp version the current template installs, experimental_createMCPClient returns Promise<MCPClient | ManagedMCPClient>, so next build fails its type check (TS2322)."
+fix = "Type the function with the client factory's own return type."
+checks_touched = []
+
+[[edit]]
+op = "replace"
+file = "app/api/mcp-client.ts"
+find = "export function getMcpClient(): Promise<MCPClient> {"
+with = "export function getMcpClient(): ReturnType<typeof createMCPClient> {"

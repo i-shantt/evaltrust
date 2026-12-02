@@ -248,6 +248,11 @@ def run_case(args: argparse.Namespace, case_id: str) -> list[dict]:
             print(f"  {variant}: {status} fails={fails}", flush=True)
             with (out_dir / "records.jsonl").open("a") as fh:
                 fh.write(json.dumps(rec) + "\n")
+            if args.abort_on_broken_gold and spec is None and any(
+                (rec.get("checks") or {}).get(g) == "fail" for g in ("AR-01", "AR-02", "AR-03")
+            ):
+                print(f"  gold app does not build/start ({variant}); skipping the rest of {case_id}", flush=True)
+                break
     finally:
         if not args.keep_snapshot:
             sh(["docker", "rmi", "-f", snap], check=False)
@@ -267,6 +272,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--image-tag", default="evaltrust-task")
     p.add_argument("--keep-snapshot", action="store_true")
     p.add_argument("--reuse-snapshot", action="store_true")
+    p.add_argument("--abort-on-broken-gold", action="store_true", help="stop a case if a gold control fails AR-01..03")
     p.add_argument("--repairs", help="repairs/ directory: <case>.toml applied to the gold app before snapshotting")
     p.add_argument("--dump", help="copy each gold app's source to DIR/<case> (for writing mutants)")
     args = p.parse_args(argv)

@@ -36,10 +36,19 @@ def _glob_one(root: Path, pattern: str) -> Path:
     return hits[0]
 
 
+def _resolve(root: Path, rel: str) -> Path:
+    """A literal path if it exists (Next.js route folders contain brackets),
+    otherwise a glob when the path has glob characters."""
+    literal = _target(root, rel)
+    if literal.exists() or not any(c in rel for c in "*?["):
+        return literal
+    return _glob_one(root, rel)
+
+
 def apply_edit(root: Path, edit: dict) -> str:
     op = edit.get("op", "replace")
     if op in {"replace", "regex", "append"}:
-        path = _glob_one(root, edit["file"]) if any(c in edit["file"] for c in "*?[") else _target(root, edit["file"])
+        path = _resolve(root, edit["file"])
         if not path.is_file():
             raise NotApplicable(f"missing file {edit['file']}")
         text = path.read_text()
@@ -63,7 +72,7 @@ def apply_edit(root: Path, edit: dict) -> str:
         path.write_text(edit["text"])
         return f"write {edit['file']}"
     if op == "delete":
-        path = _glob_one(root, edit["file"]) if any(c in edit["file"] for c in "*?[") else _target(root, edit["file"])
+        path = _resolve(root, edit["file"])
         if not path.exists():
             raise NotApplicable(f"missing file {edit['file']}")
         if path.is_dir():

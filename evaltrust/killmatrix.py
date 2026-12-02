@@ -138,6 +138,20 @@ def _case_key(cid: str) -> int:
     return int(digits) if digits else 0
 
 
+def gold_markdown(result: dict) -> str:
+    lines = ["| case | gold repaired | gold reward (3 runs) | checks failing on gold | unstable across gold runs |", "|---|---|---|---|---|"]
+    for c in result["cases"]:
+        if c.get("error"):
+            lines.append(f"| {c['case']} | - | - | gold did not build: {c['error'][:80]} | - |")
+            continue
+        rewards = ", ".join("-" if r is None else f"{r:.3f}" for r in c["gold_rewards"])
+        lines.append(
+            f"| {c['case']} | {'yes' if c.get('gold_repaired') else 'no'} | {rewards} | "
+            f"{', '.join(c['checks_failing_on_gold']) or 'none'} | {', '.join(c['checks_unstable_across_gold']) or 'none'} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def matrix_markdown(result: dict) -> str:
     lines = ["| case | mutant | behaviour broken | expected to fail | failed (usable checks) | killed |", "|---|---|---|---|---|---|"]
     for m in result["mutants"]:
@@ -171,7 +185,7 @@ def main(argv: list[str] | None = None) -> None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(res, indent=2) + "\n")
     if args.markdown:
-        args.markdown.write_text(matrix_markdown(res))
+        args.markdown.write_text("## Gold controls\n\n" + gold_markdown(res) + "\n## Mutants\n\n" + matrix_markdown(res))
     s = res["summary"]
     k = s["kill_rate"]
     print(f"killed {s['killed']}/{s['applicable_completed']} = {k['estimate']:.2f} [{k['low']:.2f}, {k['high']:.2f}]; survivors: {s['survivors']}")
