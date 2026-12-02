@@ -1,0 +1,10 @@
+behaviour = "Replies come from a Mastra agent on the backend"
+mistake = "Route asks Mastra for an agent id that is not registered"
+expect_fail = ["BR-05"]
+prediction = "The route fails at request time; BR-05 accepts an alert/error state, so predicted to survive. AR-04 predicted to pass or fail depending on whether the error is a JSON 500."
+
+[[edit]]
+op = "replace"
+file = "app/api/chat/route.ts"
+find = '''agentId: "chef-agent",'''
+with = '''agentId: "assistant",'''

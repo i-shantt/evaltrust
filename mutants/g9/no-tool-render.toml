@@ -1,0 +1,16 @@
+behaviour = "Weather results render as a generative UI card"
+mistake = "Tools defined without render components, so results show as raw tool calls"
+expect_fail = ["BR-05", "CQ-P-03"]
+prediction = "CQ-P-03 is predicted to pass anyway: WeatherToolUI/GeocodeToolUI component names are still in source."
+
+[[edit]]
+op = "replace"
+file = "components/tools.tsx"
+find = "    render: GeocodeToolUI,\n"
+with = ""
+
+[[edit]]
+op = "replace"
+file = "components/tools.tsx"
+find = "    render: WeatherToolUI,\n"
+with = ""

@@ -1,0 +1,24 @@
+behaviour = "The assistant fills in the page's First name and Email fields"
+mistake = "Fields are bound to a separate local form, not the assistant-connected one"
+expect_fail = ["BR-05", "BR-06", "BR-07"]
+prediction = "CQ-P-04 (useAssistantForm in source) is predicted to pass."
+
+[[edit]]
+op = "replace"
+file = "app/page.tsx"
+find = '''import { useAssistantForm } from "@assistant-ui/react-hook-form";'''
+with = '''import { useAssistantForm } from "@assistant-ui/react-hook-form";
+import { useForm } from "react-hook-form";'''
+
+[[edit]]
+op = "replace"
+file = "app/page.tsx"
+find = "  const aui = useAui();"
+with = '''  const localForm = useForm({ defaultValues: form.getValues() });
+  const aui = useAui();'''
+
+[[edit]]
+op = "replace"
+file = "app/page.tsx"
+find = "<Form {...form}>"
+with = "<Form {...localForm}>"

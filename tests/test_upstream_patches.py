@@ -1,0 +1,244 @@
+"""Offline checks of the patches against a patched upstream checkout.
+
+Set UPSTREAM_DIR to a checkout prepared by scripts/setup_upstream.sh. CI does
+this (it clones the public repo; no API keys are used). Skipped otherwise.
+Nothing here calls a model: the Anthropic SDK is replaced by a stub.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import os
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+UPSTREAM = os.environ.get("UPSTREAM_DIR")
+pytestmark = pytest.mark.skipif(not UPSTREAM, reason="UPSTREAM_DIR not set")
+REPO = Path(__file__).resolve().parents[1]
+
+
+def _fresh_import(path: Path, name: str, extra_paths: list[Path]):
+    for mod in ("lib", "lib.transcript", "lib.workspace", "checks", "test_workflow", "schema", name):
+        sys.modules.pop(mod, None)
+    sys.path[:0] = [str(p) for p in extra_paths]
+    try:
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        del sys.path[: len(extra_paths)]
+
+
+@pytest.fixture()
+def upstream() -> Path:
+    return Path(UPSTREAM)
+
+
+# ------------------------------------------------------------------ run.py --
+
+def test_run_py_defaults_unchanged_and_flags_emitted(upstream):
+    run = _fresh_import(upstream / "scripts" / "run.py", "et_run", [])
+    catalog = run.load_catalog()
+    cases = run.resolve_cases(catalog, ["g1"])
+    agents = run.apply_mode(run.resolve_agents(catalog, ["claude-code"]), "low")
+    default = run.emit_job(
+        catalog=catalog, cases=cases, agents=agents, oracle=False, surface="mcp",
+        mode="low", env_type="docker", env_kwargs={}, concurrent=1,
+    )
+    assert "n_attempts: 1\n" in default
+    assert "kwargs:" not in default and "JUDGE_PROVIDER" not in default
+    assert "override_memory_mb" not in default
+    flagged = run.emit_job(
+        catalog=catalog, cases=cases, agents=agents, oracle=False, surface="skills",
+        mode="low", env_type="docker", env_kwargs={}, concurrent=1, attempts=5,
+        agent_kwargs={"max_budget_usd": "0.60"}, judge="anthropic", override_memory_mb=6144,
+    )
+    assert "n_attempts: 5" in flagged
+    assert "max_budget_usd" in flagged
+    assert 'JUDGE_PROVIDER: "anthropic"' in flagged
+    assert "override_memory_mb: 6144" in flagged
+
+
+# ------------------------------------------------------------- judge stub --
+
+class _Block:
+    def __init__(self, text):
+        self.type = "text"
+        self.text = text
+
+
+class _Usage:
+    input_tokens = 1234
+    output_tokens = 56
+
+
+class _Resp:
+    def __init__(self, text, stop_reason="end_turn"):
+        self.content = [_Block(text)]
+        self.stop_reason = stop_reason
+        self.usage = _Usage()
+
+
+def _stub_anthropic(responses, calls):
+    mod = types.ModuleType("anthropic")
+
+    class APIStatusError(Exception):
+        def __init__(self, status_code=500):
+            self.status_code = status_code
+
+    class APITimeoutError(Exception):
+        pass
+
+    class APIConnectionError(Exception):
+        pass
+
+    class _Messages:
+        def create(self, **kwargs):
+            calls.append(kwargs)
+            r = responses.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+
+    class Anthropic:
+        def __init__(self, **kwargs):
+            self.messages = _Messages()
+
+    mod.Anthropic = Anthropic
+    mod.APIStatusError = APIStatusError
+    mod.APITimeoutError = APITimeoutError
+    mod.APIConnectionError = APIConnectionError
+    return mod
+
+
+@pytest.fixture()
+def judge(upstream, monkeypatch):
+    pytest.importorskip("pydantic")
+    tests_dir = upstream / "tasks" / "pb-1" / "tests"
+    module = _fresh_import(tests_dir / "judge" / "run.py", "et_judge_run", [tests_dir, tests_dir / "judge"])
+    monkeypatch.setenv("JUDGE_PROVIDER", "anthropic")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(module.time, "sleep", lambda s: None)
+    return module
+
+
+def test_anthropic_backend_parses_verdict(judge, monkeypatch):
+    calls = []
+    ok = json.dumps({"verdict": "fail", "evidence_ids": ["evt-3"], "reason": "build failed"})
+    monkeypatch.setitem(sys.modules, "anthropic", _stub_anthropic([_Resp(ok)], calls))
+    v = judge._call_judge("sys", "user")
+    assert v.verdict == "fail" and v.evidence_ids == ["evt-3"]
+    req = calls[0]
+    assert req["model"] == "claude-haiku-5-5"
+    assert req["output_config"]["format"]["type"] == "json_schema"
+    assert req["output_config"]["effort"] == "low"
+    meta = judge._last_call_meta()
+    assert meta["provider"] == "anthropic" and meta["input_tokens"] == 1234
+
+
+def test_anthropic_backend_infra_errors(judge, monkeypatch):
+    monkeypatch.setitem(sys.modules, "anthropic", _stub_anthropic([_Resp("{}", "max_tokens")], []))
+    with pytest.raises(judge.JudgeInfraError):
+        judge._call_judge("s", "u")
+    monkeypatch.setitem(sys.modules, "anthropic", _stub_anthropic([_Resp("", "refusal")], []))
+    with pytest.raises(judge.JudgeInfraError):
+        judge._call_judge("s", "u")
+    monkeypatch.setitem(sys.modules, "anthropic", _stub_anthropic([_Resp('{"verdict": "maybe"}')], []))
+    with pytest.raises(judge.JudgeInfraError):
+        judge._call_judge("s", "u")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    with pytest.raises(judge.JudgeInfraError, match="ANTHROPIC_API_KEY missing"):
+        judge._call_judge("s", "u")
+
+
+def test_anthropic_backend_retries_once_on_5xx(judge, monkeypatch):
+    calls = []
+    responses = []
+    stub = _stub_anthropic(responses, calls)
+    ok = json.dumps({"verdict": "pass", "evidence_ids": [], "reason": "ok"})
+    responses += [stub.APIStatusError(503), _Resp(ok)]
+    monkeypatch.setitem(sys.modules, "anthropic", stub)
+    assert judge._call_judge("s", "u").verdict == "pass"
+    assert len(calls) == 2
+
+
+def test_default_provider_is_still_openai(judge, monkeypatch):
+    monkeypatch.delenv("JUDGE_PROVIDER")
+    assert judge.judge_provider() == "openai"
+
+
+def test_run_judges_end_to_end_with_stub(judge, monkeypatch, tmp_path, upstream):
+    ok = json.dumps({"verdict": "pass", "evidence_ids": ["evt-1"], "reason": "fine"})
+    monkeypatch.setitem(sys.modules, "anthropic", _stub_anthropic([_Resp(ok) for _ in range(4)], []))
+    fixture = upstream / "tasks" / "pb-1" / "tests" / "fixtures" / "phase-b-trajectory.json"
+    gates = tmp_path / "gates.json"
+    judge.run_judges(fixture, upstream / "tasks" / "pb-1" / "instruction.md", tmp_path, gates)
+    data = json.loads(gates.read_text())
+    assert set(data) <= set(judge.CHECK_IDS)
+    assert all(row["status"] in {"passed", "skipped"} for row in data.values())
+    outs = list(tmp_path.glob("judge-output-*.json"))
+    assert outs
+    judged = [json.loads(p.read_text()) for p in outs if json.loads(p.read_text()).get("verdict") == "pass"]
+    assert all(j["provider"] == "anthropic" for j in judged)
+
+
+def test_all_tasks_share_the_patched_judge(upstream):
+    texts = {p.read_text() for p in (upstream / "tasks").glob("*/tests/judge/run.py")}
+    assert len(texts) == 1 and "_call_anthropic" in texts.pop()
+    for toml in (upstream / "tasks").glob("*/task.toml"):
+        t = toml.read_text()
+        assert 'JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"' in t
+        assert 'OPENAI_API_KEY = "${OPENAI_API_KEY:-}"' in t
+
+
+# ---------------------------------------------------------------- ingest --
+
+def _fake_trial(job: Path, name: str, model: str, reward: float, checks: dict[str, bool]):
+    t = job / name
+    (t / "verifier").mkdir(parents=True)
+    (t / "agent").mkdir()
+    (t / "result.json").write_text(json.dumps({
+        "task_id": {"path": "tasks/pb-1"},
+        "config": {"agent": {"name": "claude-code", "model_name": model},
+                   "environment": {"env": {"PB1_SURFACE": "skills", "PB1_MODE": "low"}}},
+        "verifier_result": {"rewards": {"reward": reward}},
+        "finished_at": f"2026-12-02T00:00:0{name[-1]}Z",
+        "agent_result": {"cost_usd": 0.03},
+    }))
+    (t / "verifier" / "checks.json").write_text(json.dumps(
+        {"checks": [{"name": k, "passed": v} for k, v in checks.items()]}))
+    (t / "verifier" / "reward.txt").write_text(f"{reward:.4f}\n")
+
+
+def test_ingest_keeps_all_trials_and_cis(upstream, tmp_path):
+    ingest = _fresh_import(upstream / "scripts" / "ingest.py", "et_ingest", [])
+    job = tmp_path / "jobs" / "2026-12-02__00-00-00"
+    for i, r in enumerate([0.5, 0.7, 0.6], start=1):
+        _fake_trial(job, f"pb-1__t{i}", "anthropic/claude-haiku-5-5", r, {"AR-01": True, "BR-06": i != 2})
+    report = ingest.build_report(
+        catalog=ingest.load_catalog(upstream / "catalog.yaml"), tasks_dir=upstream / "tasks",
+        jobs_dirs=[tmp_path / "jobs"], existing=None, include_jobs=None,
+    )
+    assert len(report["trials"]) == 3
+    assert report["runs"] == []  # off-catalog model never replaces a catalog cell
+    (cell,) = report["cells"]
+    assert cell["n"] == 3 and abs(cell["mean"] - 0.6) < 1e-9
+    lo, hi = cell["ci95"]
+    assert lo < 0.6 < hi
+    assert cell["checkPass"]["BR-06"] == {"passed": 2, "n": 3}
+    # merging the report into itself must not duplicate trials
+    again = ingest.build_report(
+        catalog=ingest.load_catalog(upstream / "catalog.yaml"), tasks_dir=upstream / "tasks",
+        jobs_dirs=[tmp_path / "jobs"], existing=report, include_jobs=None,
+    )
+    assert len(again["trials"]) == 3
+
+
+def test_regress_script_is_gate_module(upstream):
+    assert (upstream / "scripts" / "regress.py").read_text() == (REPO / "evaltrust" / "gate.py").read_text()

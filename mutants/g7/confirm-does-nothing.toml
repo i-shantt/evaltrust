@@ -1,0 +1,10 @@
+behaviour = "Approving the purchase completes it (human-in-the-loop resumes the graph)"
+mistake = "Confirm button handler is left empty, so approval never reaches the agent"
+expect_fail = ["BR-05"]
+prediction = "BR-05 accepts the text 'confirm' after the click, which the still-pending card shows. Predicted to survive."
+
+[[edit]]
+op = "replace"
+file = "components/tools/purchase-stock/PurchaseStockTool.tsx"
+find = "    addResult(JSON.stringify({ confirmed: true }));"
+with = "    // TODO: send approval back to the agent"

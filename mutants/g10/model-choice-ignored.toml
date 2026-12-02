@@ -1,0 +1,11 @@
+behaviour = "The model the user picks is the one the backend uses"
+mistake = "Route ignores config.modelName and always uses the default model"
+expect_fail = ["BR-07"]
+prediction = "BR-07 passes if the picker's own label changes, which happens without the backend. Predicted to survive. CQ-P-04 predicted to pass (modelName still in source)."
+
+[[edit]]
+op = "replace"
+file = "app/api/chat/route.ts"
+find = '''  const modelName = config?.modelName ?? "gpt-stub-a";'''
+with = '''  void config; // TODO: honour config.modelName
+  const modelName = "gpt-stub-a";'''

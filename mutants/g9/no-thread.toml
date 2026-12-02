@@ -1,0 +1,11 @@
+behaviour = "A chat UI the user can type into"
+mistake = "Screen renders a placeholder instead of the Thread (import kept)"
+expect_fail = ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05"]
+prediction = "CQ-G-06 (Thread in source) is predicted to pass because the import remains."
+
+[[edit]]
+op = "replace"
+file = "app/index.tsx"
+find = "  return <Thread />;"
+with = '''  void Thread;
+  return null;'''

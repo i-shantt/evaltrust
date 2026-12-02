@@ -1,0 +1,7 @@
+behaviour = "Eve is served over its HTTP channel"
+mistake = "Channel file never created"
+expect_fail = ["AR-04", "CQ-P-04"]
+
+[[edit]]
+op = "delete"
+file = "agent/channels/eve.ts"

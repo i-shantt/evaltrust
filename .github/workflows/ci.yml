@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies (no model SDKs, no API keys)
+        run: python -m pip install pytest==8.3.5 pydantic==2.13.4
+      - name: Unit tests
+        run: python -m pytest -q
+      - name: Apply patches to the pinned upstream commit
+        run: scripts/setup_upstream.sh "$RUNNER_TEMP/upstream"
+      - name: Patch tests against the patched upstream (judge SDK stubbed)
+        env:
+          UPSTREAM_DIR: ${{ runner.temp }}/upstream
+        run: python -m pytest -q tests/test_upstream_patches.py
+      - name: Re-analyse the committed upstream grid
+        run: python -m evaltrust.grid "$RUNNER_TEMP/upstream/report/latest.json"
+      - name: Re-derive results from committed data
+        run: python scripts/check_results.py
+      - name: No secrets in the tree
+        run: |
+          if grep -rnI "sk-ant" --exclude-dir=.git .; then echo "key-like string found"; exit 1; fi

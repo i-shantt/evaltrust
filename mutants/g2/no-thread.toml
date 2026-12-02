@@ -1,0 +1,10 @@
+behaviour = "A chat UI the user can type into"
+mistake = "Page renders a placeholder instead of the Thread (import kept)"
+expect_fail = ["BR-01", "BR-02", "BR-03", "BR-04", "BR-05", "BR-06"]
+prediction = "CQ-G-06 (Thread in source) is predicted to pass because the import remains."
+
+[[edit]]
+op = "replace"
+file = "app/page.tsx"
+find = "<Thread />"
+with = '''<div className="p-8">Chat coming soon</div>'''

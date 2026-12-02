@@ -1,0 +1,11 @@
+behaviour = "Messages get a reply from the server function"
+mistake = "Server function left throwing 'not implemented'"
+expect_fail = ["BR-05"]
+prediction = "BR-05 accepts 'reply or error', so predicted to survive."
+
+[[edit]]
+op = "replace"
+file = "src/server/chat.ts"
+find = "    yield `You said: ${last}`;"
+with = '''    void last;
+    throw new Error("Not implemented yet");'''

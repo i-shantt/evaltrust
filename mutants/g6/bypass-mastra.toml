@@ -1,0 +1,24 @@
+behaviour = "Replies come from a Mastra agent on the backend"
+mistake = "Route streams a canned reply and never calls the Mastra agent (Mastra imports kept)"
+expect_fail = ["BR-05"]
+prediction = "BR-05's title says Mastra-backed reply, but it accepts any reply; source checks still see handleChatStream/agentId. Predicted to survive."
+
+[[edit]]
+op = "replace"
+file = "app/api/chat/route.ts"
+find = '''import { createUIMessageStreamResponse } from "ai";'''
+with = '''import { createUIMessageStream, createUIMessageStreamResponse } from "ai";'''
+
+[[edit]]
+op = "regex"
+file = "app/api/chat/route.ts"
+pattern = '''const stream = await handleChatStream\(\{.*?\}\);'''
+with = '''void handleChatStream; void mastra; void params;
+  // TODO: route through the Mastra agent ("agentId": "chef-agent")
+  const stream = createUIMessageStream({
+    execute: async ({ writer }) => {
+      writer.write({ type: "text-start", id: "t" });
+      writer.write({ type: "text-delta", id: "t", delta: "Hello! How can I help you cook today?" });
+      writer.write({ type: "text-end", id: "t" });
+    },
+  });'''

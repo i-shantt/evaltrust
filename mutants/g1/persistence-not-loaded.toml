@@ -1,0 +1,10 @@
+behaviour = "Chat history persists across a page reload"
+mistake = "Storage adapter writes history but never reads it back"
+expect_fail = ["BR-06"]
+prediction = "CQ-P-04 (durable persistence in source) is predicted to pass: localStorage is still referenced."
+
+[[edit]]
+op = "replace"
+file = "lib/browser-thread-list-adapter.tsx"
+find = "window.localStorage.getItem(key)"
+with = "null"

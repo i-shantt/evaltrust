@@ -1,0 +1,10 @@
+behaviour = "The user can add and remove MCP servers from the UI"
+mistake = "Server manager component exists but is never rendered"
+expect_fail = ["BR-05", "BR-06"]
+prediction = "CQ-P-04 (manager UI in source) is predicted to pass: the component file is untouched."
+
+[[edit]]
+op = "replace"
+file = "app/assistant.tsx"
+find = "<McpConfigDialog />"
+with = ""

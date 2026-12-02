@@ -1,0 +1,12 @@
+behaviour = "The chat backend answers messages"
+mistake = "Route left as a stub that always returns HTTP 500 JSON"
+expect_fail = ["BR-05"]
+prediction = "AR-04 accepts a JSON error from /api/chat as a chat route and BR-05 accepts an error message, both by design (the verifier has no model key). Predicted to survive."
+
+[[edit]]
+op = "regex"
+file = "app/api/chat/route.ts"
+pattern = '''(export\s+async\s+function\s+POST\s*\([^)]*\)\s*(?::\s*[^{]+)?\{)'''
+with = '''\1
+  return Response.json({ error: "Not implemented yet" }, { status: 500 });
+'''

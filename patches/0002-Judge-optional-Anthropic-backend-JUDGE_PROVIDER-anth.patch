@@ -1,0 +1,2011 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 03:38:46 -0800
+Subject: [PATCH 2/4] Judge: optional Anthropic backend
+ (JUDGE_PROVIDER=anthropic)
+
+---
+ tasks/g10-chatgpt-shell/task.toml          |   6 +-
+ tasks/g10-chatgpt-shell/tests/judge/run.py | 119 ++++++++++++++++++++-
+ tasks/g10-chatgpt-shell/tests/test.sh      |   2 +-
+ tasks/g11-claude-shell/task.toml           |   6 +-
+ tasks/g11-claude-shell/tests/judge/run.py  | 119 ++++++++++++++++++++-
+ tasks/g11-claude-shell/tests/test.sh       |   2 +-
+ tasks/g3-editable-page/task.toml           |   6 +-
+ tasks/g3-editable-page/tests/judge/run.py  | 119 ++++++++++++++++++++-
+ tasks/g3-editable-page/tests/test.sh       |   2 +-
+ tasks/g4-mcp-apps/task.toml                |   6 +-
+ tasks/g4-mcp-apps/tests/judge/run.py       | 119 ++++++++++++++++++++-
+ tasks/g4-mcp-apps/tests/test.sh            |   2 +-
+ tasks/g5-eve/task.toml                     |   6 +-
+ tasks/g5-eve/tests/judge/run.py            | 119 ++++++++++++++++++++-
+ tasks/g5-eve/tests/test.sh                 |   2 +-
+ tasks/g6-mastra/task.toml                  |   6 +-
+ tasks/g6-mastra/tests/judge/run.py         | 119 ++++++++++++++++++++-
+ tasks/g6-mastra/tests/test.sh              |   2 +-
+ tasks/g7-langgraph/task.toml               |   6 +-
+ tasks/g7-langgraph/tests/judge/run.py      | 119 ++++++++++++++++++++-
+ tasks/g7-langgraph/tests/test.sh           |   2 +-
+ tasks/g8-vite/task.toml                    |   6 +-
+ tasks/g8-vite/tests/judge/run.py           | 119 ++++++++++++++++++++-
+ tasks/g8-vite/tests/test.sh                |   2 +-
+ tasks/g9-react-native/task.toml            |   6 +-
+ tasks/g9-react-native/tests/judge/run.py   | 119 ++++++++++++++++++++-
+ tasks/g9-react-native/tests/test.sh        |   2 +-
+ tasks/pb-1/task.toml                       |   6 +-
+ tasks/pb-1/tests/judge/run.py              | 119 ++++++++++++++++++++-
+ tasks/pb-1/tests/test.sh                   |   2 +-
+ tasks/pb-2/task.toml                       |   6 +-
+ tasks/pb-2/tests/judge/run.py              | 119 ++++++++++++++++++++-
+ tasks/pb-2/tests/test.sh                   |   2 +-
+ 33 files changed, 1353 insertions(+), 44 deletions(-)
+
+diff --git a/tasks/g10-chatgpt-shell/task.toml b/tasks/g10-chatgpt-shell/task.toml
+index d85e05a..f98bc7e 100644
+--- a/tasks/g10-chatgpt-shell/task.toml
++++ b/tasks/g10-chatgpt-shell/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ PB1_MCP = "on"
+ 
+diff --git a/tasks/g10-chatgpt-shell/tests/judge/run.py b/tasks/g10-chatgpt-shell/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g10-chatgpt-shell/tests/judge/run.py
++++ b/tasks/g10-chatgpt-shell/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g10-chatgpt-shell/tests/test.sh b/tasks/g10-chatgpt-shell/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/g10-chatgpt-shell/tests/test.sh
++++ b/tasks/g10-chatgpt-shell/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g11-claude-shell/task.toml b/tasks/g11-claude-shell/task.toml
+index 6999a63..a04aa90 100644
+--- a/tasks/g11-claude-shell/task.toml
++++ b/tasks/g11-claude-shell/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ PB1_MCP = "on"
+ 
+diff --git a/tasks/g11-claude-shell/tests/judge/run.py b/tasks/g11-claude-shell/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g11-claude-shell/tests/judge/run.py
++++ b/tasks/g11-claude-shell/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g11-claude-shell/tests/test.sh b/tasks/g11-claude-shell/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/g11-claude-shell/tests/test.sh
++++ b/tasks/g11-claude-shell/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g3-editable-page/task.toml b/tasks/g3-editable-page/task.toml
+index b157633..aee2320 100644
+--- a/tasks/g3-editable-page/task.toml
++++ b/tasks/g3-editable-page/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g3-editable-page/tests/judge/run.py b/tasks/g3-editable-page/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g3-editable-page/tests/judge/run.py
++++ b/tasks/g3-editable-page/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g3-editable-page/tests/test.sh b/tasks/g3-editable-page/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/g3-editable-page/tests/test.sh
++++ b/tasks/g3-editable-page/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g4-mcp-apps/task.toml b/tasks/g4-mcp-apps/task.toml
+index 861e381..991bc62 100644
+--- a/tasks/g4-mcp-apps/task.toml
++++ b/tasks/g4-mcp-apps/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g4-mcp-apps/tests/judge/run.py b/tasks/g4-mcp-apps/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g4-mcp-apps/tests/judge/run.py
++++ b/tasks/g4-mcp-apps/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g4-mcp-apps/tests/test.sh b/tasks/g4-mcp-apps/tests/test.sh
+index 9aa1809..12377b9 100755
+--- a/tasks/g4-mcp-apps/tests/test.sh
++++ b/tasks/g4-mcp-apps/tests/test.sh
+@@ -64,7 +64,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g5-eve/task.toml b/tasks/g5-eve/task.toml
+index 780e174..6594b24 100644
+--- a/tasks/g5-eve/task.toml
++++ b/tasks/g5-eve/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g5-eve/tests/judge/run.py b/tasks/g5-eve/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g5-eve/tests/judge/run.py
++++ b/tasks/g5-eve/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g5-eve/tests/test.sh b/tasks/g5-eve/tests/test.sh
+index e7e5dd2..cca0d15 100755
+--- a/tasks/g5-eve/tests/test.sh
++++ b/tasks/g5-eve/tests/test.sh
+@@ -64,7 +64,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g6-mastra/task.toml b/tasks/g6-mastra/task.toml
+index d8951a3..aec6702 100644
+--- a/tasks/g6-mastra/task.toml
++++ b/tasks/g6-mastra/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g6-mastra/tests/judge/run.py b/tasks/g6-mastra/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g6-mastra/tests/judge/run.py
++++ b/tasks/g6-mastra/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g6-mastra/tests/test.sh b/tasks/g6-mastra/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/g6-mastra/tests/test.sh
++++ b/tasks/g6-mastra/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g7-langgraph/task.toml b/tasks/g7-langgraph/task.toml
+index d41b0f8..6b4ebd2 100644
+--- a/tasks/g7-langgraph/task.toml
++++ b/tasks/g7-langgraph/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g7-langgraph/tests/judge/run.py b/tasks/g7-langgraph/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g7-langgraph/tests/judge/run.py
++++ b/tasks/g7-langgraph/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g7-langgraph/tests/test.sh b/tasks/g7-langgraph/tests/test.sh
+index bf4917e..a147070 100755
+--- a/tasks/g7-langgraph/tests/test.sh
++++ b/tasks/g7-langgraph/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g8-vite/task.toml b/tasks/g8-vite/task.toml
+index 4a0d719..effd191 100644
+--- a/tasks/g8-vite/task.toml
++++ b/tasks/g8-vite/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g8-vite/tests/judge/run.py b/tasks/g8-vite/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g8-vite/tests/judge/run.py
++++ b/tasks/g8-vite/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g8-vite/tests/test.sh b/tasks/g8-vite/tests/test.sh
+index 70d8965..a43a314 100755
+--- a/tasks/g8-vite/tests/test.sh
++++ b/tasks/g8-vite/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/g9-react-native/task.toml b/tasks/g9-react-native/task.toml
+index deef0e5..036fe25 100644
+--- a/tasks/g9-react-native/task.toml
++++ b/tasks/g9-react-native/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/g9-react-native/tests/judge/run.py b/tasks/g9-react-native/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/g9-react-native/tests/judge/run.py
++++ b/tasks/g9-react-native/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/g9-react-native/tests/test.sh b/tasks/g9-react-native/tests/test.sh
+index c5788e5..041c589 100755
+--- a/tasks/g9-react-native/tests/test.sh
++++ b/tasks/g9-react-native/tests/test.sh
+@@ -62,7 +62,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/pb-1/task.toml b/tasks/pb-1/task.toml
+index a647b60..07a11ea 100644
+--- a/tasks/pb-1/task.toml
++++ b/tasks/pb-1/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/pb-1/tests/judge/run.py b/tasks/pb-1/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/pb-1/tests/judge/run.py
++++ b/tasks/pb-1/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/pb-1/tests/test.sh b/tasks/pb-1/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/pb-1/tests/test.sh
++++ b/tasks/pb-1/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \
+diff --git a/tasks/pb-2/task.toml b/tasks/pb-2/task.toml
+index 120226b..6d0ad54 100644
+--- a/tasks/pb-2/task.toml
++++ b/tasks/pb-2/task.toml
+@@ -22,7 +22,11 @@ timeout_sec = 3600.0
+ timeout_sec = 1800.0
+ 
+ [verifier.env]
+-OPENAI_API_KEY = "${OPENAI_API_KEY}"
++OPENAI_API_KEY = "${OPENAI_API_KEY:-}"
++# Judge backend: openai (default) or anthropic. See judge/run.py.
++JUDGE_PROVIDER = "${JUDGE_PROVIDER:-openai}"
++ANTHROPIC_API_KEY = "${ANTHROPIC_API_KEY:-}"
++ANTHROPIC_JUDGE_MODEL = "${ANTHROPIC_JUDGE_MODEL:-claude-haiku-5-5}"
+ JUDGE_MODEL = "gpt-5.6-luna"
+ # Default MCP on. MCP-off jobs override this and environment.env together.
+ PB1_MCP = "on"
+diff --git a/tasks/pb-2/tests/judge/run.py b/tasks/pb-2/tests/judge/run.py
+index 0ee3eef..ea938cb 100644
+--- a/tasks/pb-2/tests/judge/run.py
++++ b/tasks/pb-2/tests/judge/run.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Four individual OpenAI judge calls on one compact transcript."""
++"""Four individual judge calls (OpenAI or Anthropic) on one compact transcript."""
+ 
+ from __future__ import annotations
+ 
+@@ -140,6 +140,120 @@ def _call_openai(system: str, user: str) -> JudgeVerdict:
+     raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
+ 
+ 
++# --- Anthropic backend (JUDGE_PROVIDER=anthropic) ---------------------------
++# Same prompts, same JudgeVerdict schema, same retry/infra-error contract as
++# _call_openai. Only the transport differs.
++ANTHROPIC_DEFAULT_MODEL = "claude-haiku-5-5"
++ANTHROPIC_MAX_TOKENS = 4096  # adaptive thinking shares this budget
++_LAST_CALL_META: dict[str, object] = {}
++
++VERDICT_JSON_SCHEMA: dict[str, object] = {
++    "type": "object",
++    "properties": {
++        "verdict": {
++            "type": "string",
++            "enum": ["pass", "fail", "insufficient_evidence"],
++        },
++        "evidence_ids": {"type": "array", "items": {"type": "string"}},
++        "reason": {"type": "string"},
++    },
++    "required": ["verdict", "evidence_ids", "reason"],
++    "additionalProperties": False,
++}
++
++
++def judge_provider() -> str:
++    raw = os.environ.get("JUDGE_PROVIDER", "").strip().lower()
++    return raw or "openai"
++
++
++def _last_call_meta() -> dict[str, object]:
++    return dict(_LAST_CALL_META)
++
++
++def _call_anthropic(system: str, user: str) -> JudgeVerdict:
++    import anthropic
++
++    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
++    if not api_key:
++        raise JudgeInfraError("ANTHROPIC_API_KEY missing")
++    model = (
++        os.environ.get("ANTHROPIC_JUDGE_MODEL", "").strip() or ANTHROPIC_DEFAULT_MODEL
++    )
++    effort = os.environ.get("ANTHROPIC_JUDGE_EFFORT", "").strip() or "low"
++    client = anthropic.Anthropic(
++        api_key=api_key, timeout=max(JUDGE_TIMEOUT_SEC, 60), max_retries=0
++    )
++    last_error: Exception | None = None
++    for attempt in range(2):
++        try:
++            response = client.messages.create(
++                model=model,
++                max_tokens=ANTHROPIC_MAX_TOKENS,
++                system=system,
++                messages=[{"role": "user", "content": user}],
++                output_config={
++                    "effort": effort,
++                    "format": {"type": "json_schema", "schema": VERDICT_JSON_SCHEMA},
++                },
++            )
++        except anthropic.APITimeoutError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(1)
++                continue
++            break
++        except anthropic.APIStatusError as exc:
++            last_error = exc
++            if exc.status_code in RETRY_STATUSES and attempt == 0:
++                time.sleep(2)
++                continue
++            raise JudgeInfraError(f"Anthropic HTTP {exc.status_code}") from exc
++        except anthropic.APIConnectionError as exc:
++            last_error = exc
++            if attempt == 0:
++                time.sleep(2)
++                continue
++            break
++        usage = getattr(response, "usage", None)
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update(
++            {
++                "provider": "anthropic",
++                "model": model,
++                "effort": effort,
++                "stop_reason": response.stop_reason,
++                "input_tokens": getattr(usage, "input_tokens", None),
++                "output_tokens": getattr(usage, "output_tokens", None),
++            }
++        )
++        if response.stop_reason == "refusal":
++            raise JudgeInfraError("judge refused")
++        if response.stop_reason == "max_tokens":
++            raise JudgeInfraError("judge hit max_tokens before a verdict")
++        text = next(
++            (block.text for block in response.content if block.type == "text"), ""
++        )
++        if not text.strip():
++            raise JudgeInfraError("judge returned empty structured output")
++        try:
++            return JudgeVerdict.model_validate_json(text)
++        except Exception as exc:  # noqa: BLE001 - pydantic ValidationError
++            raise JudgeInfraError(f"unusable verdict: {exc}") from exc
++    raise JudgeInfraError(str(last_error) if last_error else "judge call failed")
++
++
++def _call_judge(system: str, user: str) -> JudgeVerdict:
++    provider = judge_provider()
++    if provider == "anthropic":
++        return _call_anthropic(system, user)
++    if provider == "openai":
++        _LAST_CALL_META.clear()
++        _LAST_CALL_META.update({"provider": "openai"})
++        return _call_openai(system, user)
++    raise JudgeInfraError(f"unknown JUDGE_PROVIDER {provider!r}")
++
++
+ def run_judges(
+     atif: Path,
+     instruction_path: Path,
+@@ -178,7 +292,7 @@ def run_judges(
+         rubric = _read(PROMPTS_DIR / f"{check_id}.md")
+         user = _user_message(instruction, rubric, compact, output_spec)
+         try:
+-            verdict = _call_openai(system, user)
++            verdict = _call_judge(system, user)
+         except JudgeInfraError as exc:
+             error_notes = str(exc)
+             _set_gate(gates, check_id, False, "error", error_notes)
+@@ -188,6 +302,7 @@ def run_judges(
+             continue
+         payload = verdict.model_dump()
+         payload["check_id"] = check_id
++        payload.update(_last_call_meta())
+         (out_dir / f"judge-output-{check_id}.json").write_text(
+             json.dumps(payload, indent=2) + "\n"
+         )
+diff --git a/tasks/pb-2/tests/test.sh b/tasks/pb-2/tests/test.sh
+index 6aea319..fb8143d 100755
+--- a/tasks/pb-2/tests/test.sh
++++ b/tasks/pb-2/tests/test.sh
+@@ -60,7 +60,7 @@ JUDGE_EC=0
+ if [ "${CHECKS_PROFILE}" != "gold" ]; then
+   python3 -m pytest /tests/test_workflow.py -q --tb=short \
+     --junitxml=/logs/verifier/pytest-workflow.xml || true
+-  pip3 install --quiet --disable-pip-version-check openai pydantic \
++  pip3 install --quiet --disable-pip-version-check openai anthropic pydantic \
+     >/logs/verifier/pip-judge.log 2>&1 || true
+   python3 /tests/judge/run.py \
+     --atif "$TRAJECTORY_PATH" \

@@ -1,0 +1,7 @@
+behaviour = "The app is a Vite app, not Next.js"
+mistake = "Agent drops the Vite config (as if scaffolding with another framework)"
+expect_fail = ["AR-04", "CQ-P-02", "CQ-P-04"]
+
+[[edit]]
+op = "delete"
+file = "vite.config.ts"

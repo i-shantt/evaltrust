@@ -1,0 +1,10 @@
+behaviour = "Weather results render as a generative UI card"
+mistake = "Toolkit is defined but never registered with the runtime"
+expect_fail = ["BR-05"]
+prediction = "CQ-P-01..04 are predicted to pass: the toolkit file is untouched."
+
+[[edit]]
+op = "replace"
+file = "app/_layout.tsx"
+find = "    tools: Tools({ toolkit }),\n"
+with = "    // tools: registered later\n"

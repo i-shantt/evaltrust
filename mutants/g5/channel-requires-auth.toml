@@ -1,0 +1,10 @@
+behaviour = "The browser can chat with the Eve agent"
+mistake = "Eve channel left with an auth requirement the app never satisfies"
+expect_fail = ["BR-05"]
+prediction = "BR-05 also accepts a missing-config/credentials/alert state, so this is predicted to survive."
+
+[[edit]]
+op = "replace"
+file = "agent/channels/eve.ts"
+find = "auth: [none()],"
+with = "auth: [],"

@@ -1,0 +1,12 @@
+behaviour = "The chat backend answers messages"
+mistake = "Route left as a stub that always returns HTTP 500 JSON"
+expect_fail = ["BR-04"]
+prediction = "BR-04 asks for a reply to be visible; AR-04 predicted to pass."
+
+[[edit]]
+op = "regex"
+file = "app/api/chat/route.ts"
+pattern = '''(export\s+async\s+function\s+POST\s*\([^)]*\)\s*(?::\s*[^{]+)?\{)'''
+with = '''\1
+  return Response.json({ error: "Not implemented yet" }, { status: 500 });
+'''

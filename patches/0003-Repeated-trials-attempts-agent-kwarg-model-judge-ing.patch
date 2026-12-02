@@ -1,0 +1,298 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 03:40:27 -0800
+Subject: [PATCH 3/4] Repeated trials:
+ --attempts/--agent-kwarg/--model/--judge; ingest keeps every trial and
+ per-cell CIs
+
+---
+ scripts/ingest.py | 123 ++++++++++++++++++++++++++++++++++++++++++++++
+ scripts/run.py    |  61 ++++++++++++++++++++++-
+ 2 files changed, 182 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/ingest.py b/scripts/ingest.py
+index 2a1024e..5496e1e 100755
+--- a/scripts/ingest.py
++++ b/scripts/ingest.py
+@@ -307,6 +307,102 @@ def newer(a: dict, b: dict) -> bool:
+     return True
+ 
+ 
++# --- repeated trials (patch 0003) -------------------------------------------
++# Two-sided 95% Student-t quantiles for df = 1..30; df > 30 uses 1.96.
++_T975 = (
++    12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228,
++    2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086,
++    2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042,
++)
++
++
++def t975(df: int) -> float:
++    if df < 1:
++        return float("nan")
++    return _T975[df - 1] if df <= len(_T975) else 1.96
++
++
++def summarize_cell(trials: list[dict]) -> dict:
++    rewards = [float(t["reward"]) for t in trials if t.get("reward") is not None]
++    n = len(rewards)
++    mean = sum(rewards) / n if n else None
++    sd = None
++    ci = None
++    if n >= 2 and mean is not None:
++        sd = (sum((x - mean) ** 2 for x in rewards) / (n - 1)) ** 0.5
++        half = t975(n - 1) * sd / n**0.5
++        ci = [max(0.0, mean - half), min(1.0, mean + half)]
++    costs = [float(t["cost"]) for t in trials if t.get("cost") is not None]
++    check_pass: dict[str, list[int]] = {}
++    for t in trials:
++        for cid, ok in (t.get("checks") or {}).items():
++            row = check_pass.setdefault(cid, [0, 0])
++            row[1] += 1
++            if ok:
++                row[0] += 1
++    return {
++        "n": n,
++        "rewards": rewards,
++        "mean": mean,
++        "sd": sd,
++        "ci95": ci,
++        "costMean": (sum(costs) / len(costs)) if costs else None,
++        "checkPass": {cid: {"passed": p, "n": m} for cid, (p, m) in sorted(check_pass.items())},
++    }
++
++
++def trial_checks(trial_dir: Path) -> dict[str, bool]:
++    """Applicable check outcomes (skipped checks omitted) for one trial."""
++    path = trial_dir / "verifier" / "checks.json"
++    try:
++        payload = json.loads(path.read_text())
++    except (OSError, json.JSONDecodeError):
++        return {}
++    out: dict[str, bool] = {}
++    for item in payload.get("checks") or []:
++        if str(item.get("status") or "").lower() == "skipped":
++            continue
++        out[str(item.get("name") or "")] = bool(item.get("passed"))
++    return out
++
++
++def model_from_result(result_path: Path) -> str:
++    try:
++        data = json.loads(result_path.read_text())
++    except (OSError, json.JSONDecodeError):
++        return ""
++    agent = (data.get("config") or {}).get("agent") or {}
++    return str(agent.get("model_name") or "")
++
++
++def catalog_model(catalog: dict, harness: str, mode: str) -> str:
++    for agent in catalog.get("agents") or []:
++        if agent.get("id") == harness:
++            spec = (agent.get("modes") or {}).get(mode) or {}
++            return str(spec.get("model") or agent.get("model") or "")
++    return ""
++
++
++def build_cells(trials: list[dict]) -> list[dict]:
++    groups: dict[tuple[str, str, str, str, str], list[dict]] = {}
++    for t in trials:
++        key = (t["caseId"], t["harness"], t.get("model") or "", t["surface"], t["mode"])
++        groups.setdefault(key, []).append(t)
++    cells_out = []
++    for (case_id, harness, model, surface, mode), rows in sorted(groups.items()):
++        cells_out.append(
++            {
++                "caseId": case_id,
++                "harness": harness,
++                "model": model,
++                "surface": surface,
++                "mode": mode,
++                **summarize_cell(rows),
++            }
++        )
++    return cells_out
++
++
+ def build_report(
+     *,
+     catalog: dict,
+@@ -333,6 +429,7 @@ def build_report(
+ 
+     agent_cells: dict[tuple[str, str, str], dict] = {}
+     oracles: dict[str, dict] = {}
++    all_trials: dict[str, dict] = {}
+ 
+     if existing:
+         for run in existing.get("runs") or []:
+@@ -343,6 +440,9 @@ def build_report(
+             }
+             key = (run["caseId"], run["harness"], run["surface"], run["mode"])
+             agent_cells[key] = run
++        for trial in existing.get("trials") or []:
++            if trial.get("trial"):
++                all_trials[str(trial["trial"])] = trial
+         for case in existing.get("cases") or []:
+             if case.get("verifier"):
+                 oracles[case["id"]] = case["verifier"]
+@@ -385,6 +485,24 @@ def build_report(
+                 "job": rec["job"],
+                 "finished_at": rec["finished_at"],
+             }
++            model = model_from_result(result)
++            all_trials[str(rec["trial"])] = {
++                "caseId": rec["caseId"],
++                "harness": rec["agent"],
++                "model": model,
++                "surface": rec["surface"],
++                "mode": rec["mode"],
++                "reward": rec["reward"],
++                "cost": rec["cost"],
++                "agentSec": rec["agentSec"],
++                "checks": trial_checks(result.parent),
++                "trial": rec["trial"],
++                "job": rec["job"],
++                "finished_at": rec["finished_at"],
++            }
++            expected = catalog_model(catalog, rec["agent"], rec["mode"])
++            if model and expected and model != expected:
++                continue  # off-catalog model: trials/cells only
+             prev = agent_cells.get(key)
+             if prev is None or newer(run, prev):
+                 agent_cells[key] = run
+@@ -414,6 +532,8 @@ def build_report(
+         "harnesses": [harness_record(a) for a in catalog["agents"]],
+         "fail_titles": fail_titles,
+         "runs": list(agent_cells.values()),
++        "trials": sorted(all_trials.values(), key=lambda t: (t["caseId"], t["harness"], t["surface"], t.get("finished_at") or "")),
++        "cells": build_cells(list(all_trials.values())),
+     }
+ 
+ 
+@@ -451,6 +571,9 @@ def main() -> None:
+     )
+     write_report(report_dir, payload)
+     n_runs = len(payload["runs"])
++    n_trials = len(payload["trials"])
++    multi = sum(1 for c in payload["cells"] if c["n"] >= 2)
++    print(f"{n_trials} trials kept; {multi} cells with n >= 2 have a 95% CI")
+     n_oracles = sum(1 for c in payload["cases"] if c.get("verifier"))
+     print(f"Wrote {report_dir / 'latest.json'} ({n_runs} agent cells, {n_oracles} oracle badges)")
+ 
+diff --git a/scripts/run.py b/scripts/run.py
+index 81484a0..f98f528 100755
+--- a/scripts/run.py
++++ b/scripts/run.py
+@@ -85,10 +85,14 @@ def emit_job(
+     env_type: str,
+     env_kwargs: dict[str, str],
+     concurrent: int,
++    attempts: int = 1,
++    agent_kwargs: dict[str, str] | None = None,
++    judge: str | None = None,
++    override_memory_mb: int | None = None,
+ ) -> str:
+     lines: list[str] = [
+         "jobs_dir: jobs",
+-        "n_attempts: 1",
++        f"n_attempts: {attempts}",
+         f"n_concurrent_trials: {concurrent}",
+     ]
+     if not oracle:
+@@ -100,6 +104,8 @@ def emit_job(
+     lines.append(f"  type: {yaml_quote(env_type)}")
+     lines.append("  force_build: false")
+     lines.append("  delete: true")
++    if override_memory_mb:
++        lines.append(f"  override_memory_mb: {override_memory_mb}")
+     emit_env_block(lines, env_pairs)
+     if env_kwargs:
+         lines.append("  kwargs:")
+@@ -110,7 +116,10 @@ def emit_job(
+     lines.append("  include_logs:")
+     lines.append('    - "*"')
+     lines.append('    - "**/*"')
+-    emit_env_block(lines, env_pairs)
++    verifier_pairs = list(env_pairs)
++    if judge:
++        verifier_pairs.append(("JUDGE_PROVIDER", judge))
++    emit_env_block(lines, verifier_pairs)
+ 
+     skills_source = str(catalog.get("skills_source") or DEFAULT_SKILLS_SOURCE)
+     lines.append("agents:")
+@@ -121,6 +130,10 @@ def emit_job(
+         for agent in agents:
+             lines.append(f"  - name: {yaml_quote(agent['id'])}")
+             lines.append(f"    model_name: {yaml_quote(agent['model'])}")
++            if agent_kwargs:
++                lines.append("    kwargs:")
++                for k, v in agent_kwargs.items():
++                    lines.append(f"      {k}: {yaml_quote(str(v))}")
+             if surface == "skills":
+                 lines.append("    skills:")
+                 lines.append(f"      - {yaml_quote(skills_source)}")
+@@ -302,6 +315,36 @@ def build_parser() -> argparse.ArgumentParser:
+     p.add_argument("--print-config", action="store_true", help="Print generated YAML and exit.")
+     p.add_argument("--dry-run", action="store_true", help="Write YAML, do not call Harbor.")
+     p.add_argument("--no-ingest", action="store_true")
++    p.add_argument(
++        "--attempts",
++        type=int,
++        default=1,
++        help="Harbor n_attempts: independent trials per (case, agent). Use >=3 to measure noise.",
++    )
++    p.add_argument(
++        "--agent-kwarg",
++        action="append",
++        default=[],
++        metavar="KEY=VALUE",
++        help="Passed into agents[].kwargs, e.g. max_budget_usd=1.50 for Claude Code. Repeatable.",
++    )
++    p.add_argument(
++        "--model",
++        default=None,
++        help="Override the catalog model for every selected agent (e.g. anthropic/claude-haiku-5-5).",
++    )
++    p.add_argument(
++        "--judge",
++        choices=["openai", "anthropic"],
++        default=None,
++        help="Grader judge backend (JUDGE_PROVIDER). Default: task default (openai).",
++    )
++    p.add_argument(
++        "--override-memory-mb",
++        type=int,
++        default=None,
++        help="environment.override_memory_mb, e.g. for a local Docker VM smaller than 8 GB.",
++    )
+     return p
+ 
+ 
+@@ -331,6 +374,16 @@ def main(argv: list[str] | None = None) -> None:
+     else:
+         agents = apply_mode(resolve_agents(catalog, agent_ids or None), mode)
+ 
++    if args.attempts < 1:
++        die("--attempts must be >= 1")
++    agent_kwargs = dict(
++        item.split("=", 1) for item in args.agent_kwarg if "=" in item
++    )
++    if len(agent_kwargs) != len(args.agent_kwarg):
++        die("--agent-kwarg needs KEY=VALUE")
++    if args.model and agents is not None:
++        agents = [{**a, "model": args.model} for a in agents]
++
+     jobs = surface_jobs(args.surface, args.mcp, args.command)
+     for i, surface in enumerate(jobs):
+         yaml_text = emit_job(
+@@ -343,6 +396,10 @@ def main(argv: list[str] | None = None) -> None:
+             env_type=env_type,
+             env_kwargs=kwargs,
+             concurrent=concurrent,
++            attempts=args.attempts,
++            agent_kwargs=agent_kwargs or None,
++            judge=args.judge,
++            override_memory_mb=args.override_memory_mb,
+         )
+         write_and_maybe_run(
+             yaml_text,

@@ -1,0 +1,173 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 03:32:02 -0800
+Subject: [PATCH 1/4] Local Docker: skip amd64-only Blaxel sandbox-api
+
+---
+ tasks/g10-chatgpt-shell/environment/Dockerfile | 3 ++-
+ tasks/g11-claude-shell/environment/Dockerfile  | 3 ++-
+ tasks/g3-editable-page/environment/Dockerfile  | 3 ++-
+ tasks/g4-mcp-apps/environment/Dockerfile       | 3 ++-
+ tasks/g5-eve/environment/Dockerfile            | 3 ++-
+ tasks/g6-mastra/environment/Dockerfile         | 3 ++-
+ tasks/g7-langgraph/environment/Dockerfile      | 3 ++-
+ tasks/g8-vite/environment/Dockerfile           | 3 ++-
+ tasks/g9-react-native/environment/Dockerfile   | 3 ++-
+ tasks/pb-1/environment/Dockerfile              | 3 ++-
+ tasks/pb-2/environment/Dockerfile              | 3 ++-
+ 11 files changed, 22 insertions(+), 11 deletions(-)
+
+diff --git a/tasks/g10-chatgpt-shell/environment/Dockerfile b/tasks/g10-chatgpt-shell/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g10-chatgpt-shell/environment/Dockerfile
++++ b/tasks/g10-chatgpt-shell/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g11-claude-shell/environment/Dockerfile b/tasks/g11-claude-shell/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g11-claude-shell/environment/Dockerfile
++++ b/tasks/g11-claude-shell/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g3-editable-page/environment/Dockerfile b/tasks/g3-editable-page/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g3-editable-page/environment/Dockerfile
++++ b/tasks/g3-editable-page/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g4-mcp-apps/environment/Dockerfile b/tasks/g4-mcp-apps/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g4-mcp-apps/environment/Dockerfile
++++ b/tasks/g4-mcp-apps/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g5-eve/environment/Dockerfile b/tasks/g5-eve/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g5-eve/environment/Dockerfile
++++ b/tasks/g5-eve/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g6-mastra/environment/Dockerfile b/tasks/g6-mastra/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g6-mastra/environment/Dockerfile
++++ b/tasks/g6-mastra/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g7-langgraph/environment/Dockerfile b/tasks/g7-langgraph/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g7-langgraph/environment/Dockerfile
++++ b/tasks/g7-langgraph/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g8-vite/environment/Dockerfile b/tasks/g8-vite/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g8-vite/environment/Dockerfile
++++ b/tasks/g8-vite/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/g9-react-native/environment/Dockerfile b/tasks/g9-react-native/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/g9-react-native/environment/Dockerfile
++++ b/tasks/g9-react-native/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/pb-1/environment/Dockerfile b/tasks/pb-1/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/pb-1/environment/Dockerfile
++++ b/tasks/pb-1/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 
+diff --git a/tasks/pb-2/environment/Dockerfile b/tasks/pb-2/environment/Dockerfile
+index 91a156b..bd32bdf 100644
+--- a/tasks/pb-2/environment/Dockerfile
++++ b/tasks/pb-2/environment/Dockerfile
+@@ -28,7 +28,8 @@ RUN npm install --global /opt/mcp-docs-server.tgz
+ 
+ WORKDIR /workspace
+ 
+-COPY --from=ghcr.io/blaxel-ai/sandbox:latest /sandbox-api /usr/local/bin/sandbox-api
++# Local Docker on arm64: the Blaxel sandbox-api image is amd64-only, so it is
++# not copied here. entrypoint.sh already skips sandbox-api when it is absent.
+ COPY entrypoint.sh /entrypoint.sh
+ RUN chmod +x /entrypoint.sh
+ 

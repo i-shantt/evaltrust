@@ -1,0 +1,10 @@
+behaviour = "A conversation sidebar to start and switch threads"
+mistake = "Sidebar component imported but not rendered"
+expect_fail = ["BR-01", "BR-05", "BR-06"]
+prediction = "CQ-P-03 (thread list in source) is predicted to pass: the import remains."
+
+[[edit]]
+op = "replace"
+file = "app/assistant.tsx"
+find = "          <ThreadListSidebar />\n"
+with = ""

@@ -1,0 +1,10 @@
+behaviour = "The purchase pauses for an approval card the user can confirm"
+mistake = "purchase_stock is not given a UI in the toolkit, so no Confirm button appears"
+expect_fail = ["BR-05"]
+prediction = "CQ-P-03/CQ-P-04 are predicted to pass: the confirmation component files and defineToolkit are still in source."
+
+[[edit]]
+op = "regex"
+file = "app/toolkit.tsx"
+pattern = '''\n  purchase_stock: \{\n    execute: externalTool\(\),\n    render: PurchaseStockToolUI,\n  \},'''
+with = ""

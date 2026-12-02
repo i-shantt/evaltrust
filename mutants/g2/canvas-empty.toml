@@ -1,0 +1,10 @@
+behaviour = "The agent's HTML is rendered on the side canvas"
+mistake = "Canvas iframe is wired to the wrong value, so it renders nothing"
+expect_fail = ["BR-05", "BR-06"]
+prediction = "CQ-P-03 (iframe srcDoc in source) is predicted to pass."
+
+[[edit]]
+op = "replace"
+file = "app/artifact-surface.tsx"
+find = "srcDoc={state.code}"
+with = '''srcDoc={""}'''
