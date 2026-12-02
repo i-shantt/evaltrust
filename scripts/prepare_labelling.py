@@ -4,7 +4,8 @@
 Copies, per item, the evidence file and the trial's compact transcript, plus
 the four rubric prompts and the case instruction, into OUT/. No judge output is
 copied, so a labeller working only inside OUT/ cannot see verdicts. Items are
-split into BATCHES files (batch-<k>.txt, one item id per line).
+split into BATCHES files (batch-<k>.txt, one item id per line), keeping all
+items of one trial in the same batch.
 
 Usage: prepare_labelling.py --upstream U --jobs JOBS --judge-dir WORK/judge --split test --out OUT [--batches 3]
 """
@@ -49,9 +50,15 @@ def main() -> None:
         shutil.copy(args.judge_dir / "evidence" / f"{it['item']}.md", d / "evidence.md")
         shutil.copy(args.jobs / it["trial"] / "verifier" / "compact-transcript.txt", d / "compact-transcript.txt")
         (d / "meta.json").write_text(json.dumps({"item": it["item"], "check": it["check"], "case": folder}, indent=2))
-    ids = sorted(it["item"] for it in items)
+    # Batch by trial, so one labeller reads each transcript once for all of
+    # that trial's checks. Trials are dealt round-robin in sorted order.
+    by_trial: dict[str, list[str]] = {}
+    for it in items:
+        by_trial.setdefault(it["trial"], []).append(it["item"])
+    trials = sorted(by_trial)
     for k in range(args.batches):
-        (out / f"batch-{k + 1}.txt").write_text("".join(i + "\n" for i in ids[k :: args.batches]))
+        ids = sorted(i for t in trials[k :: args.batches] for i in by_trial[t])
+        (out / f"batch-{k + 1}.txt").write_text("".join(i + "\n" for i in ids))
     leaked = [str(f) for f in out.rglob("*") if "judge-output" in f.name or "verdict" in f.name]
     if leaked:
         raise SystemExit(f"verdict files leaked into the workspace: {leaked}")

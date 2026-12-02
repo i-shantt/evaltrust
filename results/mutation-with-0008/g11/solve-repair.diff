@@ -1,0 +1,5 @@
+--- /tmp/solution-orig/solve.sh	2026-12-02 13:51:03.300888009 +0000
++++ /solution/solve.sh	2026-12-02 13:51:03.467888009 +0000
+@@ -28,7 +28,7 @@
+-  "$app/components/assistant-ui/elements/thread.aui.tsx"
++  "$app/components/assistant-ui/elements/thread.aui.tsx" || echo "evaltrust repair: cosmetic patch skipped"

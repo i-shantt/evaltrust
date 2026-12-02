@@ -1,0 +1,5 @@
+--- a/src/routes/index.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/src/routes/index.tsx	2026-12-02 13:10:54.946705005 +0000
+@@ -28,7 +28,7 @@
+-      <Thread />
++      <div className="p-8">Chat coming soon</div>

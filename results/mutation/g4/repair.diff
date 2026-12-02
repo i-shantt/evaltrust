@@ -1,0 +1,5 @@
+--- /tmp/gold-orig/app/api/mcp-client.ts	2026-12-02 13:21:52.000000000 +0000
++++ /workspace/gold-app/app/api/mcp-client.ts	2026-12-02 13:21:55.991220005 +0000
+@@ -7,7 +7,7 @@
+-export function getMcpClient(): Promise<MCPClient> {
++export function getMcpClient(): ReturnType<typeof createMCPClient> {

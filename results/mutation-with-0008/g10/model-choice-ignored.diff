@@ -1,0 +1,6 @@
+--- a/app/api/chat/route.ts	2026-12-02 13:55:39.000000000 +0000
++++ b/app/api/chat/route.ts	2026-12-02 13:56:57.721328006 +0000
+@@ -22,7 +22,8 @@
+-  const modelName = config?.modelName ?? "gpt-stub-a";
++  void config; // TODO: honour config.modelName
++  const modelName = "gpt-stub-a";

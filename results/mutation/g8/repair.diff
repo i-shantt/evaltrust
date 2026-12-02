@@ -1,0 +1,5 @@
+--- /tmp/gold-orig/src/server/chat.ts	2026-12-02 13:37:05.000000000 +0000
++++ /workspace/gold-app/src/server/chat.ts	2026-12-02 13:37:05.568604010 +0000
+@@ -10,7 +10,7 @@
+-  .inputValidator((data: ChatInput) => data)
++  .validator((data: ChatInput) => data)

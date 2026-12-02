@@ -1,0 +1,18 @@
+--- a/app/api/chat/route.ts	2026-12-02 14:26:51.000000000 +0000
++++ b/app/api/chat/route.ts	2026-12-02 14:28:04.217465009 +0000
+@@ -1,16 +1,19 @@
+-import { createUIMessageStreamResponse } from "ai";
++import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
+-  const stream = await handleChatStream({
+-    mastra,
+-    agentId: "chef-agent",
+-    version: "v7",
+-    params,
++  void handleChatStream; void mastra; void params;
++  // TODO: route through the Mastra agent ("agentId": "chef-agent")
++  const stream = createUIMessageStream({
++    execute: async ({ writer }) => {
++      writer.write({ type: "text-start", id: "t" });
++      writer.write({ type: "text-delta", id: "t", delta: "Hello! How can I help you cook today?" });
++      writer.write({ type: "text-end", id: "t" });
++    },

@@ -1,0 +1,4 @@
+--- a/app/assistant.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/app/assistant.tsx	2026-12-02 13:57:14.297328014 +0000
+@@ -32,7 +32,6 @@
+-          <ThreadListSidebar />

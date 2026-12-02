@@ -1,0 +1,6 @@
+--- a/src/server/chat.ts	2026-12-02 13:37:05.000000000 +0000
++++ b/src/server/chat.ts	2026-12-02 13:37:44.042941014 +0000
+@@ -13,5 +13,6 @@
+-    yield `You said: ${last}`;
++    void last;
++    throw new Error("Not implemented yet");

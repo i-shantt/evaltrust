@@ -1,0 +1,5 @@
+--- a/components/tools/purchase-stock/PurchaseStockTool.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/components/tools/purchase-stock/PurchaseStockTool.tsx	2026-12-02 13:33:37.536151011 +0000
+@@ -20,7 +20,7 @@
+-    addResult(JSON.stringify({ confirmed: true }));
++    // TODO: send approval back to the agent

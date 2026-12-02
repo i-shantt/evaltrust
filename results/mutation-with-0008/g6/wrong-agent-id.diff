@@ -1,0 +1,5 @@
+--- a/app/api/chat/route.ts	2026-12-02 14:26:51.000000000 +0000
++++ b/app/api/chat/route.ts	2026-12-02 14:30:42.409099013 +0000
+@@ -8,7 +8,7 @@
+-    agentId: "chef-agent",
++    agentId: "assistant",

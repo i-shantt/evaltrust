@@ -1,0 +1,9 @@
+--- /tmp/gold-orig/app/page.tsx	2026-12-02 13:59:58.000000000 +0000
++++ /workspace/gold-app/app/page.tsx	2026-12-02 13:59:58.870975006 +0000
+@@ -9,7 +9,7 @@
+-import { useChatRuntime } from "@assistant-ui/react-ai-sdk";
++import { useChatRuntime } from "@assistant-ui/ai-sdk";
+--- /tmp/gold-orig/components/assistant-ui/thread.tsx	1970-01-01 00:00:00.000000000 +0000
++++ /workspace/gold-app/components/assistant-ui/thread.tsx	2026-12-02 13:59:58.870975006 +0000
+@@ -0,0 +1 @@
++export { Thread } from "./elements/thread.aui";

@@ -1,0 +1,5 @@
+--- a/app/assistant.tsx	2026-12-02 13:21:52.000000000 +0000
++++ b/app/assistant.tsx	2026-12-02 13:24:00.701892007 +0000
+@@ -94,7 +94,7 @@
+-              <Thread />
++              <div className="p-8">Chat coming soon</div>

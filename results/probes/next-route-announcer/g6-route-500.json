@@ -1,0 +1,29 @@
+{
+ "alerts": [
+  {
+   "html": "<div role=\"alert\" class=\"aui-message-error-root group/error border-destructive bg-destructive/10 text-destructive dark:bg-destructive/5 data-[run-state=in-progress]:border-border data-[run-state=in-progress]:bg-muted/40 data-[run-state=in-progress]:text-muted-foreground mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border p-3 text-sm data-[run-state=stale]:border-amber-500/40 data-[r",
+   "visible": true,
+   "box": {
+    "x": 312,
+    "y": 90.61375427246094,
+    "width": 656,
+    "height": 46
+   }
+  },
+  {
+   "html": "[in shadow of NEXT-ROUTE-ANNOUNCER] <div aria-live=\"assertive\" id=\"__next-route-announcer__\" role=\"alert\" style=\"position: absolute; border: 0px; height: 1px; margin: -1px; padding: 0px; width: 1px; clip: rect(0px, 0px, 0px, 0px); overflow: hidden; white-space: nowrap; overflow-wrap: normal;\"></div>",
+   "visible": true,
+   "box": {
+    "x": -1,
+    "y": 719,
+    "width": 1,
+    "height": 1
+   }
+  }
+ ],
+ "others": {
+  "missing_key": false,
+  "no_api_key": false,
+  "stop": false
+ }
+}

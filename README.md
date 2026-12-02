@@ -2,14 +2,22 @@
 
 A trust layer for the public harness
 [`assistant-ui/coding-agent-evals`](https://github.com/assistant-ui/coding-agent-evals),
-pinned at commit `b9313404` (`upstream.lock`). It asks, for each failed check:
-would this check catch a real bug, would it fail a correct app, and would it
-give the same answer if you ran the same agent again?
+pinned at commit `b9313404` (`upstream.lock`). For each failed check it asks
+three questions. Would the check catch a real bug? Would it fail a correct
+app? Would it give the same answer if you ran the same agent again?
 
-This repo is an addition to that harness, not a critique of it. The upstream
-repo has no license, so nothing from it is copied here: changes to it ship as
-patches against the pinned commit (`patches/`), and `scripts/setup_upstream.sh`
-clones it and applies them.
+This repo adds to that harness; it is not a critique of it. The harness is
+already careful: gold profiles, planned N/A skips, a judge with an
+`insufficient_evidence` verdict. What follows measures how far its scores can
+be trusted and patches the gaps I found. The upstream repo has no license, so
+nothing from it is copied here. Changes to it ship as patches against the
+pinned commit (`patches/`), and `scripts/setup_upstream.sh` clones it and
+applies them. Mutants and repairs are stored as edit specs plus the changed
+lines only.
+
+Everything was pre-registered in `HYPOTHESES.md` before any paid call. One
+dated addendum was written after the gold controls and before any judge label.
+Anything decided after seeing data is marked *exploratory*.
 
 <!-- RESULTS -->
 

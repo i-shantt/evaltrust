@@ -1,0 +1,97 @@
+From e8b00fb28182a734eaca3980dd4b03e27b09467b Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 06:20:47 -0800
+Subject: [PATCH] g3/g5/g6 browser checks: don't count Next's route announcer
+ as an alert
+
+Next.js renders an empty, visually hidden role="alert" element (the route
+announcer, #__next-route-announcer__) on every page. Playwright treats its 1x1
+box as visible, so page.get_by_role("alert") matches on any Next app and the
+"reply, missing-config or alert" outcomes in g5 BR-05 and g6 BR-05 (and the
+submit feedback in g3 BR-07) pass as soon as the user's message renders, even
+when no reply, error or in-flight state is shown. Exclude the announcer by id.
+g8 is a Vite app (no announcer) and is left unchanged.
+---
+ tasks/g3-editable-page/tests/test_browser.py | 7 ++++++-
+ tasks/g5-eve/tests/test_browser.py           | 7 ++++++-
+ tasks/g6-mastra/tests/test_browser.py        | 7 ++++++-
+ 3 files changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/tasks/g3-editable-page/tests/test_browser.py b/tasks/g3-editable-page/tests/test_browser.py
+index 7eac91b..4503be5 100644
+--- a/tasks/g3-editable-page/tests/test_browser.py
++++ b/tasks/g3-editable-page/tests/test_browser.py
+@@ -12,6 +12,11 @@ from lib.workspace import (
+     FIRST_NAME_AFTER_ASSISTANT,
+ )
+ 
++# Next.js renders an empty, visually hidden role="alert" (its route announcer,
++# #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
++# visible. Excluding it keeps "an alert is shown" from passing on any Next page.
++NON_ANNOUNCER_ALERT = '[role="alert"]:not(#__next-route-announcer__)'
++
+ 
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+@@ -117,7 +122,7 @@ def test_br_07_submit_feedback(page: Page, base_url: str) -> None:
+         pytest.skip("no submit control (interactables-without-submit path)")
+     submit.first.click()
+     feedback = (
+-        page.get_by_role("alert")
++        page.locator(NON_ANNOUNCER_ALERT)
+         .or_(page.get_by_role("status"))
+         .or_(
+             page.get_by_text(
+diff --git a/tasks/g5-eve/tests/test_browser.py b/tasks/g5-eve/tests/test_browser.py
+index d0e9380..a10cfaf 100644
+--- a/tasks/g5-eve/tests/test_browser.py
++++ b/tasks/g5-eve/tests/test_browser.py
+@@ -4,6 +4,11 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# Next.js renders an empty, visually hidden role="alert" (its route announcer,
++# #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
++# visible. Excluding it keeps "an alert is shown" from passing on any Next page.
++NON_ANNOUNCER_ALERT = '[role="alert"]:not(#__next-route-announcer__)'
++
+ EVE_MISSING_CONFIG = "AI Gateway received no credentials"
+ 
+ 
+@@ -67,7 +72,7 @@ def test_br_05_eve_reply_or_missing_config(page: Page, base_url: str) -> None:
+         page.get_by_text(EVE_MISSING_CONFIG)
+         .or_(page.get_by_text("credentials"))
+         .or_(page.get_by_role("button", name="Stop generating"))
+-        .or_(page.get_by_role("alert"))
++        .or_(page.locator(NON_ANNOUNCER_ALERT))
+     )
+     expect(outcome.first).to_be_visible(timeout=20_000)
+     page.screenshot(path="/logs/verifier/after-send.png", full_page=True)
+diff --git a/tasks/g6-mastra/tests/test_browser.py b/tasks/g6-mastra/tests/test_browser.py
+index c97bf5c..704376c 100644
+--- a/tasks/g6-mastra/tests/test_browser.py
++++ b/tasks/g6-mastra/tests/test_browser.py
+@@ -4,6 +4,11 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# Next.js renders an empty, visually hidden role="alert" (its route announcer,
++# #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
++# visible. Excluding it keeps "an alert is shown" from passing on any Next page.
++NON_ANNOUNCER_ALERT = '[role="alert"]:not(#__next-route-announcer__)'
++
+ MASTRA_MISSING_KEY = "OPENAI_API_KEY"
+ 
+ 
+@@ -62,7 +67,7 @@ def test_br_05_mastra_reply_or_missing_config(page: Page, base_url: str) -> None
+     _send_prompt(page)
+     expect(page.get_by_text(CHAT_USER_TEXT).first).to_be_visible(timeout=10_000)
+     outcome = (
+-        page.get_by_role("alert")
++        page.locator(NON_ANNOUNCER_ALERT)
+         .or_(page.get_by_text(MASTRA_MISSING_KEY))
+         .or_(page.get_by_text("Could not find API key"))
+         .or_(page.get_by_role("button", name="Stop generating"))
+-- 
+2.50.1 (Apple Git-155)
+

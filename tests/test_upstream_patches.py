@@ -289,3 +289,13 @@ def test_pb1_br06_waits_for_run_outcome_not_stop_button(upstream):
     code = "\n".join(line for line in br06.split("page.reload()")[0].splitlines() if not line.strip().startswith("#"))
     assert 'name="Stop generating"' not in code
     assert ".aui-message-error-message" in br06 and "page.reload()" in br06
+
+
+def test_next_route_announcer_not_counted_as_alert(upstream):
+    for case in ("g3-editable-page", "g5-eve", "g6-mastra"):
+        text = (upstream / "tasks" / case / "tests" / "test_browser.py").read_text()
+        assert 'get_by_role("alert")' not in text, case
+        assert "NON_ANNOUNCER_ALERT = '[role=\"alert\"]:not(#__next-route-announcer__)'" in text, case
+        assert "page.locator(NON_ANNOUNCER_ALERT)" in text, case
+    # g8 is a Vite app: no route announcer, left as upstream wrote it.
+    assert 'get_by_role("alert")' in (upstream / "tasks" / "g8-vite" / "tests" / "test_browser.py").read_text()

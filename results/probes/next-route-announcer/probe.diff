@@ -1,0 +1,16 @@
+--- a/tasks/g5-eve/tests/test_browser.py
++++ b/tasks/g5-eve/tests/test_browser.py
+@@ -71,3 +71,8 @@ def test_br_05_eve_reply_or_missing_config(page: Page, base_url: str) -> None:
++    import json as _j
++    _a = page.get_by_role("alert")
++    _info = {"alerts": [{"html": _a.nth(i).evaluate("e => (e.getRootNode().host ? '[in shadow of ' + e.getRootNode().host.tagName + '] ' : '') + e.outerHTML.slice(0, 400)"), "visible": _a.nth(i).is_visible(), "box": _a.nth(i).bounding_box()} for i in range(_a.count())],
++             "others": {n: l.first.is_visible() for n, l in {"missing_config": page.get_by_text(EVE_MISSING_CONFIG), "credentials": page.get_by_text("credentials"), "stop": page.get_by_role("button", name="Stop generating")}.items()}}
++    open("/logs/verifier/probe-br05.json", "w").write(_j.dumps(_info, indent=1))
+--- a/tasks/g6-mastra/tests/test_browser.py
++++ b/tasks/g6-mastra/tests/test_browser.py
+@@ -69,3 +69,8 @@ def test_br_05_mastra_reply_or_missing_config(page: Page, base_url: str) -> None
++    import json as _j
++    _a = page.get_by_role("alert")
++    _info = {"alerts": [{"html": _a.nth(i).evaluate("e => (e.getRootNode().host ? '[in shadow of ' + e.getRootNode().host.tagName + '] ' : '') + e.outerHTML.slice(0, 400)"), "visible": _a.nth(i).is_visible(), "box": _a.nth(i).bounding_box()} for i in range(_a.count())],
++             "others": {n: l.first.is_visible() for n, l in {"missing_key": page.get_by_text(MASTRA_MISSING_KEY), "no_api_key": page.get_by_text("Could not find API key"), "stop": page.get_by_role("button", name="Stop generating")}.items()}}
++    open("/logs/verifier/probe-br05.json", "w").write(_j.dumps(_info, indent=1))
