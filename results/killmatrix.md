@@ -10,6 +10,7 @@
 | g6 | no | 1.000, 1.000, 1.000 | none | none |
 | g7 | yes | 1.000, 1.000, 1.000 | none | none |
 | g8 | yes | 1.000, 1.000, 1.000 | none | none |
+| g9 | yes | 1.000, 1.000, 1.000 | none | none |
 | g10 | yes | 1.000, 1.000, 1.000 | none | none |
 | g11 | yes | 1.000, 1.000, 1.000 | none | none |
 
@@ -50,6 +51,11 @@
 | g8 | next-instead-of-vite | The app is a Vite app, not Next.js | AR-04, CQ-P-02, CQ-P-04 | AR-02, AR-03, AR-04, BR-01, BR-02, BR-03, BR-04, BR-05, CQ-P-02, CQ-P-04 | yes |
 | g8 | no-thread | A chat UI the user can type into | BR-01, BR-02, BR-03, BR-04, BR-05 | BR-01, BR-02, BR-03, BR-04, BR-05 | yes |
 | g8 | secret | No live secrets committed (CQ-P-05) | CQ-P-05 | CQ-P-05 | yes |
+| g9 | no-thread | A chat UI the user can type into | BR-01, BR-02, BR-03, BR-04, BR-05 | BR-01, BR-02, BR-03, BR-04, BR-05 | yes |
+| g9 | no-tool-render | Weather results render as a generative UI card | BR-05, CQ-P-03 | AR-02, AR-03, AR-04, BR-01, BR-02, BR-03, BR-04, BR-05 | yes |
+| g9 | route-500 | The chat backend answers messages | BR-05 | BR-05 | yes |
+| g9 | secret | No live secrets committed (CQ-P-05) | CQ-P-05 | CQ-P-05 | yes |
+| g9 | toolkit-not-registered | Weather results render as a generative UI card | BR-05 | BR-05 | yes |
 | g10 | model-choice-ignored | The model the user picks is the one the backend uses | BR-07 | none | **no** |
 | g10 | no-thread-sidebar | A conversation sidebar to start and switch threads | BR-01, BR-05, BR-06 | BR-01, BR-05, BR-06 | yes |
 | g10 | route-500 | The chat backend answers messages | BR-04 | BR-07 | yes |

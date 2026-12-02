@@ -1,0 +1,5 @@
+--- a/app/_layout.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/app/_layout.tsx	2026-12-02 15:09:29.134128006 +0000
+@@ -116,7 +116,7 @@
+-    tools: Tools({ toolkit }),
++    // tools: registered later

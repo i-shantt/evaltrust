@@ -1,0 +1,409 @@
+From d1625d3ece2a302641ae17d4b95f507fa599eee7 Mon Sep 17 00:00:00 2001
+From: i-shantt <164677846+i-shantt@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 06:53:34 -0800
+Subject: [PATCH] Browser checks: find a composer built from ComposerPrimitive
+ with its own label
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The composer locator accepted only the default assistant-ui labels (aria
+"Message input" or placeholder "Send a message...") and the send button only
+"Send message". Agents that build the composer from ComposerPrimitive.Input
+with another placeholder ("Type a message…", "Ask anything...", or the
+Unicode ellipsis "Send a message…") or a button named "Send" render a
+visible composer that the locator misses, so BR-01 fails and every browser
+check gated on it fails too (AR/BR checks weigh 2). The task instructions do
+not ask for particular labels, and BR-01's title is "Composer (message input)
+is visible". Also accept a textbox whose accessible name contains the word
+"message" or "ask" and a button named "Send". g9 already falls back to any
+textbox and is unchanged.
+---
+ tasks/g10-chatgpt-shell/tests/test_browser.py | 16 ++++++++++++++--
+ tasks/g11-claude-shell/tests/test_browser.py  | 14 +++++++++++++-
+ tasks/g3-editable-page/tests/test_browser.py  | 14 +++++++++++++-
+ tasks/g4-mcp-apps/tests/test_browser.py       | 14 +++++++++++++-
+ tasks/g5-eve/tests/test_browser.py            | 16 +++++++++++++++-
+ tasks/g6-mastra/tests/test_browser.py         | 16 +++++++++++++++-
+ tasks/g7-langgraph/tests/test_browser.py      | 14 +++++++++++++-
+ tasks/g8-vite/tests/test_browser.py           | 16 +++++++++++++++-
+ tasks/pb-1/tests/test_browser.py              | 16 +++++++++++++++-
+ tasks/pb-2/tests/test_browser.py              | 14 +++++++++++++-
+ 10 files changed, 139 insertions(+), 11 deletions(-)
+
+diff --git a/tasks/g10-chatgpt-shell/tests/test_browser.py b/tasks/g10-chatgpt-shell/tests/test_browser.py
+index 6c95f12..5f8ad7e 100644
+--- a/tasks/g10-chatgpt-shell/tests/test_browser.py
++++ b/tasks/g10-chatgpt-shell/tests/test_browser.py
+@@ -6,6 +6,16 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import THREAD_A_TEXT, THREAD_B_TEXT, MODEL_PROBE_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ NEW_THREAD = re.compile(r"new\s*(thread|chat)", re.I)
+ COPY = re.compile(r"^Copy$", re.I)
+ 
+@@ -13,11 +23,13 @@ COPY = re.compile(r"^Copy$", re.I)
+ def _composer(page: Page):
+     return page.get_by_placeholder("Ask anything").or_(
+         page.get_by_role("textbox", name="Message input")
+-    ).or_(page.get_by_placeholder("Send a message..."))
++    ).or_(page.get_by_placeholder("Send a message...")).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
++    )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _new_thread(page: Page):
+diff --git a/tasks/g11-claude-shell/tests/test_browser.py b/tasks/g11-claude-shell/tests/test_browser.py
+index 3dc5f68..c07d456 100644
+--- a/tasks/g11-claude-shell/tests/test_browser.py
++++ b/tasks/g11-claude-shell/tests/test_browser.py
+@@ -12,17 +12,29 @@ from lib.workspace import (
+     THREAD_B_TEXT,
+ )
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ NEW_THREAD = re.compile(r"new\s*(thread|chat)", re.I)
+ 
+ 
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _new_thread(page: Page):
+diff --git a/tasks/g3-editable-page/tests/test_browser.py b/tasks/g3-editable-page/tests/test_browser.py
+index 4503be5..503636c 100644
+--- a/tasks/g3-editable-page/tests/test_browser.py
++++ b/tasks/g3-editable-page/tests/test_browser.py
+@@ -12,6 +12,16 @@ from lib.workspace import (
+     FIRST_NAME_AFTER_ASSISTANT,
+ )
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ # Next.js renders an empty, visually hidden role="alert" (its route announcer,
+ # #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
+ # visible. Excluding it keeps "an alert is shown" from passing on any Next page.
+@@ -21,11 +31,13 @@ NON_ANNOUNCER_ALERT = '[role="alert"]:not(#__next-route-announcer__)'
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _first_name(page: Page):
+diff --git a/tasks/g4-mcp-apps/tests/test_browser.py b/tasks/g4-mcp-apps/tests/test_browser.py
+index 2f96efe..9b6bb25 100644
+--- a/tasks/g4-mcp-apps/tests/test_browser.py
++++ b/tasks/g4-mcp-apps/tests/test_browser.py
+@@ -6,6 +6,16 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_SERVER_NAME, CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ ADD = re.compile(r"add( server)?", re.I)
+ MCP_OR_SERVERS = re.compile(r"mcp|server", re.I)
+ REMOVE = re.compile(r"remove", re.I)
+@@ -14,11 +24,13 @@ REMOVE = re.compile(r"remove", re.I)
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _mcp_trigger(page: Page):
+diff --git a/tasks/g5-eve/tests/test_browser.py b/tasks/g5-eve/tests/test_browser.py
+index a10cfaf..510df4d 100644
+--- a/tasks/g5-eve/tests/test_browser.py
++++ b/tasks/g5-eve/tests/test_browser.py
+@@ -1,9 +1,21 @@
+ from __future__ import annotations
+ 
++import re
++
+ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ # Next.js renders an empty, visually hidden role="alert" (its route announcer,
+ # #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
+ # visible. Excluding it keeps "an alert is shown" from passing on any Next page.
+@@ -15,11 +27,13 @@ EVE_MISSING_CONFIG = "AI Gateway received no credentials"
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _goto_composer(page: Page, base_url: str) -> None:
+diff --git a/tasks/g6-mastra/tests/test_browser.py b/tasks/g6-mastra/tests/test_browser.py
+index 704376c..5db52e2 100644
+--- a/tasks/g6-mastra/tests/test_browser.py
++++ b/tasks/g6-mastra/tests/test_browser.py
+@@ -1,9 +1,21 @@
+ from __future__ import annotations
+ 
++import re
++
+ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ # Next.js renders an empty, visually hidden role="alert" (its route announcer,
+ # #__next-route-announcer__) on every page, and Playwright counts its 1x1 box as
+ # visible. Excluding it keeps "an alert is shown" from passing on any Next page.
+@@ -15,11 +27,13 @@ MASTRA_MISSING_KEY = "OPENAI_API_KEY"
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _goto_composer(page: Page, base_url: str) -> None:
+diff --git a/tasks/g7-langgraph/tests/test_browser.py b/tasks/g7-langgraph/tests/test_browser.py
+index fbf4a5d..a9fb26a 100644
+--- a/tasks/g7-langgraph/tests/test_browser.py
++++ b/tasks/g7-langgraph/tests/test_browser.py
+@@ -6,6 +6,16 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ CONFIRM = re.compile(r"confirm", re.I)
+ CONFIRMED = re.compile(r"confirmed", re.I)
+ 
+@@ -13,11 +23,13 @@ CONFIRMED = re.compile(r"confirmed", re.I)
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _goto_composer(page: Page, base_url: str) -> None:
+diff --git a/tasks/g8-vite/tests/test_browser.py b/tasks/g8-vite/tests/test_browser.py
+index 7e83b49..090f58e 100644
+--- a/tasks/g8-vite/tests/test_browser.py
++++ b/tasks/g8-vite/tests/test_browser.py
+@@ -1,20 +1,34 @@
+ from __future__ import annotations
+ 
++import re
++
+ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ STUB_REPLY = "You said: Hello"
+ 
+ 
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _goto_composer(page: Page, base_url: str) -> None:
+diff --git a/tasks/pb-1/tests/test_browser.py b/tasks/pb-1/tests/test_browser.py
+index 8c04576..f866f68 100644
+--- a/tasks/pb-1/tests/test_browser.py
++++ b/tasks/pb-1/tests/test_browser.py
+@@ -1,18 +1,32 @@
+ from __future__ import annotations
+ 
++import re
++
+ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ 
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _goto_composer(page: Page, base_url: str) -> None:
+diff --git a/tasks/pb-2/tests/test_browser.py b/tasks/pb-2/tests/test_browser.py
+index eeb7783..8e76bb5 100644
+--- a/tasks/pb-2/tests/test_browser.py
++++ b/tasks/pb-2/tests/test_browser.py
+@@ -7,15 +7,27 @@ from playwright.sync_api import Page, expect
+ 
+ from lib.workspace import CHAT_FOLLOW_UP, CHAT_USER_TEXT
+ 
++# The default assistant-ui composer is labelled "Message input" / "Send a
++# message..." and its button "Send message". Agents that build the composer
++# from ComposerPrimitive with their own placeholder ("Type a message…", "Ask
++# anything...") or button label ("Send") render a visible composer that the
++# exact-label locators miss, which fails BR-01 and every browser check gated
++# on it. Also accept a textbox whose accessible name mentions "message" or
++# "ask", and a button named "Send".
++COMPOSER_NAME = re.compile(r"\bmessage\b|\bask\b", re.I)
++SEND_NAME = re.compile(r"^send( message)?$", re.I)
++
+ 
+ def _composer(page: Page):
+     return page.get_by_role("textbox", name="Message input").or_(
+         page.get_by_placeholder("Send a message...")
++    ).or_(
++        page.get_by_role("textbox", name=COMPOSER_NAME)
+     )
+ 
+ 
+ def _send(page: Page):
+-    return page.get_by_role("button", name="Send message")
++    return page.get_by_role("button", name=SEND_NAME)
+ 
+ 
+ def _side_canvas(page: Page):
+-- 
+2.50.1 (Apple Git-155)
+

@@ -3,7 +3,7 @@
 
 Runs offline (no API keys, no Docker). CI runs it on every push.
 
-  results/killmatrix.json   <- results/mutation/<case>/records.jsonl
+  results/killmatrix*.json  <- results/mutation*/<case>/records.jsonl
   results/noise.json        <- results/noise/trials.json
   results/judge.json        <- results/judge/{labels,verdicts-*,items-*,rules,replay}.jsonl
   results/grid_reanalysis.json <- upstream report/latest.json (needs --upstream)
@@ -77,8 +77,8 @@ def check(name: str, committed: Path, compute) -> str:
     return f"ok   {name}"
 
 
-def killmatrix_result():
-    root = RES / "mutation"
+def killmatrix_result(name: str = "mutation"):
+    root = RES / name
     if not root.is_dir():
         return None
     return killmatrix.analyse(killmatrix.load_records(root))
@@ -134,6 +134,8 @@ def main() -> None:
     args = p.parse_args()
     lines = [
         check("kill matrix", RES / "killmatrix.json", killmatrix_result),
+        check("kill matrix with 0008", RES / "killmatrix-with-0008.json", lambda: killmatrix_result("mutation-with-0008")),
+        check("kill matrix, unrepaired pass", RES / "killmatrix-published.json", lambda: killmatrix_result("mutation-published")),
         check("noise", RES / "noise.json", noise_result),
         check("judge", RES / "judge.json", judge_result),
         check("grid re-analysis", RES / "grid_reanalysis.json", lambda: grid_result(args.upstream)),

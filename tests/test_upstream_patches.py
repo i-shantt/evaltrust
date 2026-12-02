@@ -299,3 +299,24 @@ def test_next_route_announcer_not_counted_as_alert(upstream):
         assert "page.locator(NON_ANNOUNCER_ALERT)" in text, case
     # g8 is a Vite app: no route announcer, left as upstream wrote it.
     assert 'get_by_role("alert")' in (upstream / "tasks" / "g8-vite" / "tests" / "test_browser.py").read_text()
+
+
+def test_composer_locator_accepts_composer_primitive_labels(upstream):
+    import re
+
+    names_ok = ["Message input", "Send a message...", "Send a message…", "Type a message…",
+                "Write a message...", "Ask anything...", "Message the assistant…"]
+    names_bad = ["First name", "Email", "Search", "Add a task"]
+    for case in ("pb-1", "pb-2", "g3-editable-page", "g4-mcp-apps", "g5-eve", "g6-mastra",
+                 "g7-langgraph", "g8-vite", "g10-chatgpt-shell", "g11-claude-shell"):
+        text = (upstream / "tasks" / case / "tests" / "test_browser.py").read_text()
+        ns: dict = {}
+        consts = "\n".join(l for l in text.splitlines() if l.startswith(("COMPOSER_NAME =", "SEND_NAME =")))
+        exec("import re\n" + consts, ns)
+        assert all(ns["COMPOSER_NAME"].search(n) for n in names_ok), case
+        assert not any(ns["COMPOSER_NAME"].search(n) for n in names_bad), case
+        assert ns["SEND_NAME"].search("Send") and ns["SEND_NAME"].search("Send message"), case
+        assert not ns["SEND_NAME"].search("Stop generating") and not ns["SEND_NAME"].search("Resend code"), case
+        assert 'page.get_by_role("textbox", name=COMPOSER_NAME)' in text, case
+        assert 'page.get_by_role("button", name=SEND_NAME)' in text, case
+        assert re.search(r'name="Message input"', text), case  # the default labels still match first

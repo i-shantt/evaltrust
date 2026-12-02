@@ -1,0 +1,5 @@
+--- a/app/api/chat+api.ts	2026-12-02 14:50:20.000000000 +0000
++++ b/app/api/chat+api.ts	2026-12-02 15:04:11.093655012 +0000
+@@ -45,6 +45,8 @@
++  return Response.json({ error: "Not implemented yet" }, { status: 500 });
++

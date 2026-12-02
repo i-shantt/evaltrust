@@ -1,0 +1,6 @@
+--- a/components/tools.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/components/tools.tsx	2026-12-02 15:02:53.004260003 +0000
+@@ -271,7 +271,6 @@
+-    render: GeocodeToolUI,
+@@ -289,6 +288,5 @@
+-    render: WeatherToolUI,

@@ -280,6 +280,40 @@
       ]
     },
     {
+      "case": "g9",
+      "gold_runs": 3,
+      "gold_repaired": true,
+      "gold_rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checks_failing_on_gold": [],
+      "checks_unstable_across_gold": [],
+      "usable_checks": [
+        "AR-01",
+        "AR-02",
+        "AR-03",
+        "AR-04",
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04",
+        "BR-05",
+        "CQ-G-01",
+        "CQ-G-02",
+        "CQ-G-03",
+        "CQ-G-04",
+        "CQ-G-05",
+        "CQ-G-06",
+        "CQ-P-01",
+        "CQ-P-02",
+        "CQ-P-03",
+        "CQ-P-04",
+        "CQ-P-05"
+      ]
+    },
+    {
       "case": "g10",
       "gold_runs": 3,
       "gold_repaired": true,
@@ -1259,6 +1293,151 @@
       "scoreable": true
     },
     {
+      "case": "g9",
+      "mutant": "no-thread",
+      "behaviour": "A chat UI the user can type into",
+      "expect_fail": [
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04",
+        "BR-05"
+      ],
+      "applicable": true,
+      "reward": 0.6552,
+      "gold_reward_mean": 1.0,
+      "killed": true,
+      "killed_by": [
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04",
+        "BR-05"
+      ],
+      "expected_and_failed": [
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04",
+        "BR-05"
+      ],
+      "expected_but_passed": [],
+      "expected_not_usable": [],
+      "collateral": [],
+      "verifier_completed": true,
+      "scoreable": true
+    },
+    {
+      "case": "g9",
+      "mutant": "no-tool-render",
+      "behaviour": "Weather results render as a generative UI card",
+      "expect_fail": [
+        "BR-05",
+        "CQ-P-03"
+      ],
+      "applicable": true,
+      "reward": 0.4483,
+      "gold_reward_mean": 1.0,
+      "killed": true,
+      "killed_by": [
+        "AR-02",
+        "AR-03",
+        "AR-04",
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04",
+        "BR-05"
+      ],
+      "expected_and_failed": [
+        "BR-05"
+      ],
+      "expected_but_passed": [
+        "CQ-P-03"
+      ],
+      "expected_not_usable": [],
+      "collateral": [
+        "AR-02",
+        "AR-03",
+        "AR-04",
+        "BR-01",
+        "BR-02",
+        "BR-03",
+        "BR-04"
+      ],
+      "verifier_completed": true,
+      "scoreable": true
+    },
+    {
+      "case": "g9",
+      "mutant": "route-500",
+      "behaviour": "The chat backend answers messages",
+      "expect_fail": [
+        "BR-05"
+      ],
+      "applicable": true,
+      "reward": 0.931,
+      "gold_reward_mean": 1.0,
+      "killed": true,
+      "killed_by": [
+        "BR-05"
+      ],
+      "expected_and_failed": [
+        "BR-05"
+      ],
+      "expected_but_passed": [],
+      "expected_not_usable": [],
+      "collateral": [],
+      "verifier_completed": true,
+      "scoreable": true
+    },
+    {
+      "case": "g9",
+      "mutant": "secret",
+      "behaviour": "No live secrets committed (CQ-P-05)",
+      "expect_fail": [
+        "CQ-P-05"
+      ],
+      "applicable": true,
+      "reward": 0.9655,
+      "gold_reward_mean": 1.0,
+      "killed": true,
+      "killed_by": [
+        "CQ-P-05"
+      ],
+      "expected_and_failed": [
+        "CQ-P-05"
+      ],
+      "expected_but_passed": [],
+      "expected_not_usable": [],
+      "collateral": [],
+      "verifier_completed": true,
+      "scoreable": true
+    },
+    {
+      "case": "g9",
+      "mutant": "toolkit-not-registered",
+      "behaviour": "Weather results render as a generative UI card",
+      "expect_fail": [
+        "BR-05"
+      ],
+      "applicable": true,
+      "reward": 0.931,
+      "gold_reward_mean": 1.0,
+      "killed": true,
+      "killed_by": [
+        "BR-05"
+      ],
+      "expected_and_failed": [
+        "BR-05"
+      ],
+      "expected_but_passed": [],
+      "expected_not_usable": [],
+      "collateral": [],
+      "verifier_completed": true,
+      "scoreable": true
+    },
+    {
       "case": "g10",
       "mutant": "model-choice-ignored",
       "behaviour": "The model the user picks is the one the backend uses",
@@ -1410,16 +1589,16 @@
     }
   ],
   "summary": {
-    "mutants_total": 39,
+    "mutants_total": 44,
     "not_applicable": 0,
     "unscoreable": [],
-    "applicable_completed": 39,
-    "killed": 31,
+    "applicable_completed": 44,
+    "killed": 36,
     "kill_rate": {
-      "estimate": 0.7948717948717948,
-      "low": 0.644660319864177,
-      "high": 0.8922028176928961,
-      "n": 39
+      "estimate": 0.8181818181818182,
+      "low": 0.6803944911281533,
+      "high": 0.9048719428437227,
+      "n": 44
     },
     "survivors": [
       "g1/route-500",
@@ -1431,7 +1610,7 @@
       "g8/chat-fn-throws",
       "g10/model-choice-ignored"
     ],
-    "fully_as_expected": 28
+    "fully_as_expected": 32
   },
   "check_sensitivity": [
     {
@@ -1444,6 +1623,14 @@
     },
     {
       "check": "BR-01",
+      "killed": 10,
+      "expected": 10,
+      "sensitivity": 1.0,
+      "ci_low": 0.7224672001371107,
+      "ci_high": 0.9999999999999999
+    },
+    {
+      "check": "BR-02",
       "killed": 9,
       "expected": 9,
       "sensitivity": 1.0,
@@ -1451,36 +1638,28 @@
       "ci_high": 1.0
     },
     {
-      "check": "BR-02",
-      "killed": 8,
-      "expected": 8,
-      "sensitivity": 1.0,
-      "ci_low": 0.6755924351161198,
-      "ci_high": 1.0
-    },
-    {
       "check": "BR-03",
-      "killed": 8,
-      "expected": 8,
+      "killed": 9,
+      "expected": 9,
       "sensitivity": 1.0,
-      "ci_low": 0.6755924351161198,
+      "ci_low": 0.7008549515804559,
       "ci_high": 1.0
     },
     {
       "check": "BR-04",
-      "killed": 8,
-      "expected": 10,
-      "sensitivity": 0.8,
-      "ci_low": 0.49016247153664183,
-      "ci_high": 0.9433178485456247
+      "killed": 9,
+      "expected": 11,
+      "sensitivity": 0.8181818181818182,
+      "ci_low": 0.523019438039156,
+      "ci_high": 0.9486323102539149
     },
     {
       "check": "BR-05",
-      "killed": 15,
-      "expected": 22,
-      "sensitivity": 0.6818181818181818,
-      "ci_low": 0.47318597741042745,
-      "ci_high": 0.8363940681864375
+      "killed": 19,
+      "expected": 26,
+      "sensitivity": 0.7307692307692307,
+      "ci_low": 0.5391695962082381,
+      "ci_high": 0.8629555167798162
     },
     {
       "check": "BR-06",
@@ -1507,6 +1686,14 @@
       "ci_high": 1.0
     },
     {
+      "check": "CQ-P-03",
+      "killed": 0,
+      "expected": 1,
+      "sensitivity": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.7934506856227626
+    },
+    {
       "check": "CQ-P-04",
       "killed": 1,
       "expected": 2,
@@ -1516,11 +1703,11 @@
     },
     {
       "check": "CQ-P-05",
-      "killed": 10,
-      "expected": 10,
+      "killed": 11,
+      "expected": 11,
       "sensitivity": 1.0,
-      "ci_low": 0.7224672001371107,
-      "ci_high": 0.9999999999999999
+      "ci_low": 0.7411670330319684,
+      "ci_high": 1.0
     }
   ]
 }

@@ -1,0 +1,6 @@
+--- a/app/index.tsx	2026-11-24 05:13:27.000000000 +0000
++++ b/app/index.tsx	2026-12-02 14:59:11.541816012 +0000
+@@ -1,5 +1,6 @@
+-  return <Thread />;
++  void Thread;
++  return null;

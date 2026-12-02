@@ -1,0 +1,141 @@
+{
+  "vs_reference_labels": {
+    "test": {
+      "n": 148,
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.9747008567322154,
+        0.9999999999999999
+      ],
+      "kappa": 1.0,
+      "kappa_ci": [
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "ref=fail judge=fail": 47,
+        "ref=pass judge=pass": 101
+      }
+    }
+  },
+  "vs_reference_labels_test_by_check": {
+    "WF-E-01": {
+      "n": 13,
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.7719046276458016,
+        0.9999999999999999
+      ],
+      "kappa": 1.0,
+      "kappa_ci": [
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "ref=fail judge=fail": 13
+      }
+    },
+    "WF-E-02": {
+      "n": 45,
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.9213484012671117,
+        1.0
+      ],
+      "kappa": 1.0,
+      "kappa_ci": [
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "ref=fail judge=fail": 34,
+        "ref=pass judge=pass": 11
+      }
+    },
+    "WF-T-01": {
+      "n": 45,
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.9213484012671117,
+        1.0
+      ],
+      "kappa": 1.0,
+      "kappa_ci": [
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "ref=pass judge=pass": 45
+      }
+    },
+    "WF-T-02": {
+      "n": 45,
+      "accuracy": 1.0,
+      "accuracy_ci": [
+        0.9213484012671117,
+        1.0
+      ],
+      "kappa": 1.0,
+      "kappa_ci": [
+        1.0,
+        1.0
+      ],
+      "confusion": {
+        "ref=pass judge=pass": 45
+      }
+    }
+  },
+  "vs_rule_labels_test": {
+    "n": 58,
+    "accuracy": 0.9482758620689655,
+    "accuracy_ci": [
+      0.8586059880915734,
+      0.9822538653405896
+    ],
+    "kappa": 0.8373831775700935,
+    "kappa_ci": [
+      0.6174142480211084,
+      1.0
+    ],
+    "confusion": {
+      "ref=fail judge=fail": 45,
+      "ref=fail judge=pass": 1,
+      "ref=pass judge=fail": 2,
+      "ref=pass judge=pass": 10
+    }
+  },
+  "reference_vs_rule_labels": {
+    "n": 58,
+    "accuracy": 0.9482758620689655,
+    "accuracy_ci": [
+      0.8586059880915734,
+      0.9822538653405896
+    ],
+    "kappa": 0.8373831775700935,
+    "kappa_ci": [
+      0.6174142480211084,
+      1.0
+    ],
+    "confusion": {
+      "ref=fail judge=fail": 45,
+      "ref=fail judge=pass": 2,
+      "ref=pass judge=fail": 1,
+      "ref=pass judge=pass": 10
+    }
+  },
+  "repeat_stability": {
+    "items": 148,
+    "all_calls_identical": 146,
+    "rate": 0.9864864864864865,
+    "ci": [
+      0.952071339958528,
+      0.9962862503755195
+    ],
+    "replay_errors": 0
+  },
+  "verdict_counts": {
+    "skipped": 32,
+    "fail": 47,
+    "pass": 101
+  }
+}
